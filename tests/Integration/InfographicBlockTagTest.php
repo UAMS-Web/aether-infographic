@@ -65,8 +65,8 @@ it('gives a link with no item, or an item with no address, an empty address', fu
     Data::shouldReceive('find')->with('asset::private::a.pdf')->andReturn(linkTarget(null));
     Log::spy();
 
-    expect(InfographicBlock::resolveLinks('<a href="statamic://entry::gone#top">x</a> <a href="statamic://asset::private::a.pdf">y</a>', 'H'))
-        ->toBe('<a href="">x</a> <a href="">y</a>');
+    expect(InfographicBlock::resolveLinks('<a href="statamic://entry::gone#top">x</a> <a href="statamic://asset::private::a.pdf">y</a> (statamic://entry::gone)', 'H'))
+        ->toBe('<a href="">x</a> <a href="">y</a> ()');
 });
 
 it('passes through what holds no link', function (mixed $value): void {
