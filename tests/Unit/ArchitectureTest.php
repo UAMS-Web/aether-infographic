@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 use UAMSWeb\Aether\Infographic\ApDate;
 use UAMSWeb\Aether\Infographic\BarScale;
+use UAMSWeb\Aether\Infographic\InlineHtml;
+use UAMSWeb\Aether\Infographic\Limits;
+use UAMSWeb\Aether\Infographic\Normalizer;
 use UAMSWeb\Aether\Infographic\NumberFormat;
+use UAMSWeb\Aether\Infographic\Renderer;
+use UAMSWeb\Aether\Infographic\Sort;
 use UAMSWeb\Aether\Infographic\Tests\Fixtures\ArchViolation;
 use UAMSWeb\Aether\Infographic\Tests\Fixtures\FrameworkCall;
 use UAMSWeb\Aether\Infographic\Unit;
@@ -44,6 +49,15 @@ function frameworkReferences(): array
 arch('the formatters call no framework class or helper')
     ->expect([NumberFormat::class, ApDate::class, BarScale::class, Unit::class])
     ->not->toUse(frameworkReferences());
+
+arch('the model, normalizer and renderer call no framework class or helper')
+    ->expect(['UAMSWeb\\Aether\\Infographic\\Model', Normalizer::class, Renderer::class, InlineHtml::class, Sort::class])
+    ->not->toUse(frameworkReferences());
+
+// Limits reads the config for the limits, and nothing else of the framework
+arch('the limits read config and call no other framework class or helper')
+    ->expect(Limits::class)
+    ->not->toUse(array_values(array_diff(frameworkReferences(), ['config'])));
 
 // Controls for the formatter rule: the matcher sees a framework class and a helper where they are used
 arch('the framework check sees a framework class where one is used')

@@ -1,0 +1,50 @@
+{
+	"block_heading": "Two offices, two dates",
+	"tiles": [
+		{
+			"value": "62",
+			"label": "programs",
+			"detail": "",
+			"source_text": "UAMS Office of the Registrar",
+			"source_url": "https://www.uams.edu/registrar/",
+			"as_of": "2026-12-11"
+		},
+		{
+			"value": "$142.5 million",
+			"label": "in research funding",
+			"detail": "",
+			"source_text": "UAMS Office of Research",
+			"source_url": "",
+			"as_of": "2026-06"
+		}
+	],
+	"charts": [
+		{
+			"title": "Research funding by source",
+			"unit": "percent",
+			"sort": "entered",
+			"rows": [
+				{
+					"label": "Federal",
+					"value": 62.5,
+					"display": ""
+				},
+				{
+					"label": "State",
+					"value": 21,
+					"display": ""
+				},
+				{
+					"label": "Private",
+					"value": 16.5,
+					"display": ""
+				}
+			],
+			"source_text": "UAMS Office of Research",
+			"as_of": "2026-06"
+		}
+	],
+	"source_text": "",
+	"source_url": "",
+	"as_of": ""
+}

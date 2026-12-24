@@ -1,0 +1,14 @@
+{
+	"block_heading": "Month precision",
+	"tiles": [
+		{
+			"value": "340",
+			"label": "new nurses",
+			"detail": ""
+		}
+	],
+	"charts": [],
+	"source_text": "UAMS College of Nursing",
+	"source_url": "",
+	"as_of": "2026-12"
+}

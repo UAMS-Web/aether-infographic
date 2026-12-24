@@ -1,0 +1,33 @@
+{
+	"block_heading": "A long heading that wraps onto a second line at the narrowest widths a phone allows",
+	"intro": "This introduction runs to two hundred characters so the layout can be checked with a paragraph that wraps over several lines at narrow widths, as real introductions on unit pages often do in practice.",
+	"tiles": [
+		{
+			"value": "1,234,567",
+			"label": "A label that runs on for eighty characters to test wrapping in tiles and rows ok",
+			"detail": "A label that runs on for eighty characters to test wrapping in tiles and rows ok"
+		}
+	],
+	"charts": [
+		{
+			"title": "A label that runs on for eighty characters to test wrapping in tiles and rows ok",
+			"unit": "dollars",
+			"sort": "entered",
+			"rows": [
+				{
+					"label": "A label that runs on for eighty characters to test wrapping in tiles and rows ok",
+					"value": 1234567.89,
+					"display": ""
+				},
+				{
+					"label": "A label that runs on for eighty characters to test wrapping in tiles and rows ok",
+					"value": 98765,
+					"display": ""
+				}
+			]
+		}
+	],
+	"source_text": "UAMS Office of the Registrar",
+	"source_url": "https://www.uams.edu/registrar/",
+	"as_of": "2026-12-11"
+}

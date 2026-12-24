@@ -1,0 +1,203 @@
+{
+	"block_heading": "Limits",
+	"tiles": [
+		{
+			"value": "10",
+			"label": "Tile 1",
+			"detail": ""
+		},
+		{
+			"value": "20",
+			"label": "Tile 2",
+			"detail": ""
+		},
+		{
+			"value": "30",
+			"label": "Tile 3",
+			"detail": ""
+		},
+		{
+			"value": "40",
+			"label": "Tile 4",
+			"detail": ""
+		},
+		{
+			"value": "50",
+			"label": "Tile 5",
+			"detail": ""
+		},
+		{
+			"value": "60",
+			"label": "Tile 6",
+			"detail": ""
+		},
+		{
+			"value": "70",
+			"label": "Tile 7",
+			"detail": ""
+		},
+		{
+			"value": "80",
+			"label": "Tile 8",
+			"detail": ""
+		},
+		{
+			"value": "90",
+			"label": "Tile 9",
+			"detail": ""
+		},
+		{
+			"value": "100",
+			"label": "Tile 10",
+			"detail": ""
+		}
+	],
+	"charts": [
+		{
+			"title": "Long chart",
+			"unit": "number",
+			"sort": "entered",
+			"rows": [
+				{
+					"label": "Long chart row 1",
+					"value": 1,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 2",
+					"value": 2,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 3",
+					"value": 3,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 4",
+					"value": 4,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 5",
+					"value": 5,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 6",
+					"value": 6,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 7",
+					"value": 7,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 8",
+					"value": 8,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 9",
+					"value": 9,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 10",
+					"value": 10,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 11",
+					"value": 11,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 12",
+					"value": 12,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 13",
+					"value": 13,
+					"display": ""
+				},
+				{
+					"label": "Long chart row 14",
+					"value": 14,
+					"display": ""
+				}
+			]
+		},
+		{
+			"title": "Chart two",
+			"unit": "number",
+			"sort": "entered",
+			"rows": [
+				{
+					"label": "Chart two row 1",
+					"value": 1,
+					"display": ""
+				},
+				{
+					"label": "Chart two row 2",
+					"value": 2,
+					"display": ""
+				},
+				{
+					"label": "Chart two row 3",
+					"value": 3,
+					"display": ""
+				}
+			]
+		},
+		{
+			"title": "Chart three",
+			"unit": "number",
+			"sort": "entered",
+			"rows": [
+				{
+					"label": "Chart three row 1",
+					"value": 1,
+					"display": ""
+				},
+				{
+					"label": "Chart three row 2",
+					"value": 2,
+					"display": ""
+				},
+				{
+					"label": "Chart three row 3",
+					"value": 3,
+					"display": ""
+				}
+			]
+		},
+		{
+			"title": "Chart four",
+			"unit": "number",
+			"sort": "entered",
+			"rows": [
+				{
+					"label": "Chart four row 1",
+					"value": 1,
+					"display": ""
+				},
+				{
+					"label": "Chart four row 2",
+					"value": 2,
+					"display": ""
+				},
+				{
+					"label": "Chart four row 3",
+					"value": 3,
+					"display": ""
+				}
+			]
+		}
+	],
+	"source_text": "UAMS Office of the Registrar",
+	"source_url": "https://www.uams.edu/registrar/",
+	"as_of": "2026-12-11"
+}
