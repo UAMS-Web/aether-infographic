@@ -1,0 +1,373 @@
+title: 'UAMSWeb Block, Infographic'
+fields:
+  -
+    handle: block_heading
+    field: aether-page-builder::uamsweb_common_block.block_heading
+    config:
+      display: Heading
+      instructions: 'The heading also names the block for screen readers, even when it is hidden.'
+      validate:
+        - required
+  -
+    handle: hide_block_heading
+    field: aether-page-builder::uamsweb_common_block.hide_block_heading
+    config:
+      display: 'Hide the heading visually?'
+      instructions: 'Takes the heading off the screen. Screen readers still read it, and it still names the block.'
+      validate:
+        - required
+  -
+    handle: heading_level
+    field: aether-shared::uamsweb_common.heading_level
+    config:
+      display: 'Heading Level'
+      instructions: 'The level of the heading on the page.'
+      options:
+        -
+          key: h2
+          value: 'Heading 2'
+        -
+          key: h3
+          value: 'Heading 3'
+        -
+          key: h4
+          value: 'Heading 4'
+        -
+          key: h5
+          value: 'Heading 5'
+      default: h2
+      replicator_preview: false
+  -
+    handle: intro
+    field: aether-page-builder::uamsweb_common_block.description_bard
+    config:
+      display: 'Intro (optional)'
+      instructions: 'One paragraph under the heading. Links, bold and italic are kept; any other formatting is removed.'
+      buttons:
+        - bold
+        - italic
+        - anchor
+      save_html: true
+      reading_time: false
+      word_count: false
+  -
+    handle: tiles
+    field:
+      type: grid
+      display: Tiles
+      instructions: 'Each tile is one big number. Add up to 8 tiles, and at least 2 when there are any; more are not shown.'
+      mode: stacked
+      add_row: 'Add a tile'
+      max_rows: 8
+      reorderable: true
+      localizable: false
+      fields:
+        -
+          handle: value
+          field:
+            type: text
+            display: Value
+            instructions: 'Shown exactly as typed: "1,652", "No. 1", "1 in 5", "$2.7 million". Write it in AP style.'
+            validate:
+              - required
+        -
+          handle: label
+          field:
+            type: text
+            display: Label
+            instructions: 'What the value counts. It reads after the value: "62 programs".'
+            validate:
+              - required
+        -
+          handle: detail
+          field:
+            type: bard
+            display: 'Detail (optional)'
+            instructions: 'A second line under the label. Links, bold and italic are kept; any other formatting is removed.'
+            buttons:
+              - bold
+              - italic
+              - anchor
+            save_html: true
+            remove_empty_nodes: true
+            replicator_preview: false
+        -
+          handle: different_source
+          field: aether-shared::uamsweb_common.true_false
+          config:
+            display: 'Different source or date'
+            instructions: 'Give this tile its own source or date. Otherwise the block''s source and date cover it.'
+            default: false
+            replicator_preview: false
+        -
+          handle: source_text
+          field:
+            type: text
+            display: Source
+            instructions: 'Who this number comes from, shown as "Source: name". With a source, also give the date.'
+            replicator_preview: false
+            if:
+              different_source: 'equals true'
+        -
+          handle: source_url
+          field:
+            type: text
+            input_type: url
+            display: 'Source Link (optional)'
+            instructions: 'Makes the source name a link. It needs a name in Source, and must start with http:// or https://.'
+            replicator_preview: false
+            if:
+              different_source: 'equals true'
+        -
+          handle: as_of
+          field:
+            type: text
+            display: 'As Of'
+            instructions: 'The date the number was true, as YYYY-MM-DD, or YYYY-MM for a whole month. Shown in AP style: "as of Dec. 11, 2026".'
+            placeholder: YYYY-MM-DD
+            replicator_preview: false
+            if:
+              different_source: 'equals true'
+  -
+    handle: charts
+    field:
+      type: grid
+      display: 'Bar Charts'
+      instructions: 'Up to 3 charts. Each chart is a table of 2 to 12 rows, with a bar drawn beside each value.'
+      mode: stacked
+      add_row: 'Add a chart'
+      max_rows: 3
+      reorderable: true
+      localizable: false
+      fields:
+        -
+          handle: title
+          field:
+            type: text
+            display: Title
+            instructions: 'The chart''s caption. A chart with no title is not shown.'
+            validate:
+              - required
+        -
+          handle: unit
+          field:
+            type: select
+            display: 'Values Are'
+            instructions: 'How the values are written, and what the bars are measured against. Number and Dollars draw the largest value full width; Percent draws against 100.'
+            options:
+              -
+                key: number
+                value: Number
+              -
+                key: percent
+                value: Percent
+              -
+                key: dollars
+                value: Dollars
+            default: number
+            replicator_preview: false
+        -
+          handle: sort
+          field:
+            type: select
+            display: Order
+            instructions: 'Keep the rows as entered, or show the largest first.'
+            options:
+              -
+                key: entered
+                value: 'As entered'
+              -
+                key: descending
+                value: 'Largest first'
+            default: entered
+            replicator_preview: false
+        -
+          handle: label_heading
+          field:
+            type: text
+            display: 'Name of the Label Column, for Screen Readers'
+            instructions: 'The table''s first column header, such as "College". Left empty, it is "Item".'
+            replicator_preview: false
+        -
+          handle: value_heading
+          field:
+            type: text
+            display: 'Name of the Value Column, for Screen Readers'
+            instructions: 'The table''s second column header, such as "Programs". Left empty, it is "Value".'
+            replicator_preview: false
+        -
+          handle: rows
+          field:
+            type: grid
+            display: Rows
+            instructions: 'Rows with no label, or with a value that is not a number of 0 or more, are not shown. A chart needs at least 2 rows, and shows at most 12.'
+            mode: table
+            add_row: 'Add a row'
+            max_rows: 12
+            reorderable: true
+            fields:
+              -
+                handle: label
+                field:
+                  type: text
+                  display: Label
+                  instructions: 'The row''s name.'
+                  validate:
+                    - required
+              -
+                handle: value
+                field:
+                  type: text
+                  display: Value
+                  instructions: 'A number of 0 or more. Commas are allowed. The bar is drawn from it.'
+                  validate:
+                    - required
+              -
+                handle: display
+                field:
+                  type: text
+                  display: 'Show Instead (optional)'
+                  instructions: 'Text shown in place of the formatted value, such as "$142.5 million". The bar still comes from Value.'
+        -
+          handle: different_source
+          field: aether-shared::uamsweb_common.true_false
+          config:
+            display: 'Different source or date'
+            instructions: 'Give this chart its own source or date. A chart has one source for all its rows.'
+            default: false
+            replicator_preview: false
+        -
+          handle: source_text
+          field:
+            type: text
+            display: Source
+            instructions: 'Who these numbers come from, shown as "Source: name". With a source, also give the date.'
+            replicator_preview: false
+            if:
+              different_source: 'equals true'
+        -
+          handle: source_url
+          field:
+            type: text
+            input_type: url
+            display: 'Source Link (optional)'
+            instructions: 'Makes the source name a link. It needs a name in Source, and must start with http:// or https://.'
+            replicator_preview: false
+            if:
+              different_source: 'equals true'
+        -
+          handle: as_of
+          field:
+            type: text
+            display: 'As Of'
+            instructions: 'The date the numbers were true, as YYYY-MM-DD, or YYYY-MM for a whole month. Shown in AP style: "as of Dec. 11, 2026".'
+            placeholder: YYYY-MM-DD
+            replicator_preview: false
+            if:
+              different_source: 'equals true'
+  -
+    handle: source_text
+    field:
+      type: text
+      display: Source
+      instructions: 'Who the numbers come from, shown as "Source: name". Required, unless every tile and chart has its own.'
+      replicator_preview: false
+      localizable: false
+  -
+    handle: source_url
+    field:
+      type: text
+      input_type: url
+      display: 'Source Link (optional)'
+      instructions: 'Makes the source name a link. It needs a name in Source, and must start with http:// or https://.'
+      replicator_preview: false
+      localizable: false
+  -
+    handle: as_of
+    field:
+      type: text
+      display: 'As Of'
+      instructions: 'The date the numbers were true, as YYYY-MM-DD, or YYYY-MM for a whole month. Shown after the source in AP style: "as of Dec. 11, 2026" or "as of November 2026". Required, unless every tile and chart has its own source or date.'
+      placeholder: YYYY-MM-DD
+      replicator_preview: false
+      localizable: false
+  -
+    handle: more_query
+    field: aether-page-builder::uamsweb_common_block.more_query
+    config:
+      display: 'Add a link under the numbers?'
+      validate:
+        - required
+  -
+    handle: more_heading
+    field: aether-shared::uamsweb_common_block_footer_link.more_heading
+    config:
+      display: 'Text Above the Button'
+      validate:
+        - required
+        - sometimes
+      if:
+        more_query: 'equals true'
+  -
+    handle: more_button_text
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_text
+    config:
+      display: 'Button Text'
+      validate:
+        - required
+        - sometimes
+      if:
+        more_query: 'equals true'
+  -
+    handle: more_button_url
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_url
+    config:
+      display: 'Button Link'
+      validate:
+        - required
+        - sometimes
+      if:
+        more_query: 'equals true'
+  -
+    handle: more_button_target
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_target
+    config:
+      validate:
+        - required
+        - sometimes
+      if:
+        more_query: 'equals true'
+  -
+    handle: more_button_link_description
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_link_description
+    config:
+      display: 'Extra Words for Screen Readers (optional)'
+      instructions: 'Read right after the button text: "Learn more" with "about graduate programs" is read as "Learn more about graduate programs".'
+      if:
+        more_query: 'equals true'
+  -
+    handle: background_color
+    field: aether-page-builder::uamsweb_common_block.background_color_simple
+    config:
+      display: 'Background Color'
+      instructions: 'Auto alternates white and gray with the blocks next to it.'
+      validate:
+        - required
+  -
+    handle: content_width
+    field:
+      type: select
+      display: 'Content Width'
+      instructions: 'How far the tiles and charts reach. The background always runs the full width of the page.'
+      options:
+        -
+          key: wide
+          value: 'Wide (1020px)'
+        -
+          key: content
+          value: 'Content (630px)'
+      default: wide
+      replicator_preview: false
+      localizable: false
+      validate:
+        - required

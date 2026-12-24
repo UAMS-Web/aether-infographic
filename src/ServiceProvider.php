@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Infographic;
 
+use Statamic\Facades\Fieldset;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
  * Service provider for the add-on.
  *
  * The host application discovers it through `extra.laravel.providers` in
- * `composer.json`. Register the add-on's tags, fieldtypes, listeners, routes and
- * the like here, using the properties `AddonServiceProvider` documents, or in
- * `bootAddon()` for anything that needs Statamic booted first.
+ * `composer.json`. It registers the Infographic block with the page builder's
+ * `BlockRegistry`, so the block is listed only where the add-on is installed.
  */
 class ServiceProvider extends AddonServiceProvider
 {
@@ -38,10 +39,15 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * Boot the add-on once Statamic has booted.
+     * Register the Infographic block with the page builder, with the configured limits written into its fieldset.
      */
     public function bootAddon(): void
     {
-        // Register the add-on's behavior here
+        // List the block in the page builder picker
+        $this->app->make(BlockRegistry::class)->registerBlock(BlockFieldset::HANDLE, BlockFieldset::FIELDSET, BlockFieldset::options());
+
+        // Cap the tiles, charts and rows, and offer the heading levels, as the host configures them
+        $fieldset = Fieldset::findOrFail(BlockFieldset::FIELDSET);
+        $fieldset->setContents(BlockFieldset::withLimits($fieldset->contents(), Limits::fromConfig()));
     }
 }

@@ -1,14 +1,79 @@
-<What this area is for.>
+The add-on's configuration and the Infographic block's fields.
+
+## Configuration
+
+`config/aether-infographic.php` sets how much one block holds. Publish it with `php artisan vendor:publish --tag=aether-infographic-config`. A value that is missing or outside its range is read as the default.
 
 | Key | Values | Default | Effect |
 | --- | --- | --- | --- |
-| `some_key` | `value`, `other` | `value` | <What it does.> |
+| `limits.tiles` | A whole number of 1 or more | `8` | The most tiles a block shows, and the most the Control Panel accepts. |
+| `limits.charts` | A whole number of 1 or more | `3` | The most bar charts a block shows, and the most the Control Panel accepts. |
+| `limits.rows` | A whole number of 2 or more | `12` | The most rows a chart shows, and the most the Control Panel accepts. |
+| `limits.heading_levels.min` | 2 to 6, no more than `max` | `2` | The lowest heading level offered, and the level used for any other. |
+| `limits.heading_levels.max` | 2 to 6, no less than `min` | `5` | The highest heading level offered. |
 
-## Example
+The two heading levels are read together: unless both are valid, the default range of 2 to 5 is used.
+
+### Example
 
 ```php
 // config/aether-infographic.php
 return [
-    'some_key' => 'value',
+    'limits' => [
+        'tiles' => 6,
+        'charts' => 2,
+        'rows' => 10,
+        'heading_levels' => ['min' => 2, 'max' => 4],
+    ],
 ];
 ```
+
+## The block in the page builder
+
+The add-on registers the block with the page builder's `BlockRegistry` as `uamsweb_block_infographic`, listed as **Infographic** in the **Interactive** group, with its fields in the fieldset `aether-infographic::uamsweb_block_infographic`. The block is listed only where the add-on is installed. To turn it off on a site that has the add-on, add `uamsweb_block_infographic` to the page builder's `blocks.disabled` config list.
+
+## Block fields
+
+These handles are stable: content saved under them keeps working across releases of the add-on, and a change to one is a breaking change. A handle with a dot is a field inside a grid: `tiles.value` is the `value` field of each tile.
+
+| Handle | Type | Values | Default |
+| --- | --- | --- | --- |
+| `block_heading` | Text | Text; required | Empty |
+| `hide_block_heading` | Toggle | Yes or no | No |
+| `heading_level` | Select | `h2` to `h5`, or the configured range | `h2`, or the lowest configured level |
+| `intro` | Bard, saved as HTML | One paragraph; links, bold and italic are kept | Empty |
+| `tiles` | Grid | Up to the configured number of tiles | None |
+| `tiles.value` | Text | Shown exactly as typed; required | Empty |
+| `tiles.label` | Text | Required | Empty |
+| `tiles.detail` | Bard, saved as HTML | Links, bold and italic are kept | Empty |
+| `tiles.different_source` | Toggle | Shows the tile's own source fields | No |
+| `tiles.source_text` | Text | The tile's own source | Empty |
+| `tiles.source_url` | Text | An `http://` or `https://` address | Empty |
+| `tiles.as_of` | Text | `YYYY-MM-DD`, or `YYYY-MM` for a whole month | Empty |
+| `charts` | Grid | Up to the configured number of charts | None |
+| `charts.title` | Text | Required | Empty |
+| `charts.unit` | Select | `number`, `percent` or `dollars` | `number` |
+| `charts.sort` | Select | `entered` or `descending` | `entered` |
+| `charts.label_heading` | Text | The label column's header for screen readers | Empty, shown as "Item" |
+| `charts.value_heading` | Text | The value column's header for screen readers | Empty, shown as "Value" |
+| `charts.rows` | Grid | Up to the configured number of rows | None |
+| `charts.rows.label` | Text | Required | Empty |
+| `charts.rows.value` | Text | A number of 0 or more; commas are allowed | Empty |
+| `charts.rows.display` | Text | Shown in place of the formatted value | Empty |
+| `charts.different_source` | Toggle | Shows the chart's own source fields | No |
+| `charts.source_text` | Text | The chart's own source | Empty |
+| `charts.source_url` | Text | An `http://` or `https://` address | Empty |
+| `charts.as_of` | Text | `YYYY-MM-DD`, or `YYYY-MM` for a whole month | Empty |
+| `source_text` | Text | The block's source | Empty |
+| `source_url` | Text | An `http://` or `https://` address | Empty |
+| `as_of` | Text | `YYYY-MM-DD`, or `YYYY-MM` for a whole month | Empty |
+| `more_query` | Toggle | Shows the link fields | No |
+| `more_heading` | Text | The line above the button | Empty |
+| `more_button_text` | Text | The button's words | Empty |
+| `more_button_url` | Link | An address, an entry or a file | Empty |
+| `more_button_target` | Toggle | Opens the link in a new window | No |
+| `more_button_link_description` | Text | Words read after the button text by screen readers | Empty |
+| `background_color` | Select | `bg-auto`, `bg-white` or `bg-gray` | `bg-auto` |
+| `content_width` | Select | `wide` or `content` | `wide` |
+
+The heading, the background and the link fields come from the page builder's common block fields and the shared footer link fields, so they behave as they do in the other page builder blocks. The Control Panel saves a tile's or chart's own source fields only while its **Different source or date** toggle is on. The block reads those fields whenever they hold a value, so content written another way, such as by an import, uses them whatever the toggle says.

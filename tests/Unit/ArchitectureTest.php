@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use UAMSWeb\Aether\Infographic\ApDate;
 use UAMSWeb\Aether\Infographic\BarScale;
+use UAMSWeb\Aether\Infographic\BlockFieldset;
 use UAMSWeb\Aether\Infographic\InlineHtml;
 use UAMSWeb\Aether\Infographic\Limits;
 use UAMSWeb\Aether\Infographic\Normalizer;
@@ -50,8 +51,8 @@ arch('the formatters call no framework class or helper')
     ->expect([NumberFormat::class, ApDate::class, BarScale::class, Unit::class])
     ->not->toUse(frameworkReferences());
 
-arch('the model, normalizer and renderer call no framework class or helper')
-    ->expect(['UAMSWeb\\Aether\\Infographic\\Model', Normalizer::class, Renderer::class, InlineHtml::class, Sort::class])
+arch('the model, normalizer, renderer and block fieldset call no framework class or helper')
+    ->expect(['UAMSWeb\\Aether\\Infographic\\Model', Normalizer::class, Renderer::class, InlineHtml::class, Sort::class, BlockFieldset::class])
     ->not->toUse(frameworkReferences());
 
 // Limits reads the config for the limits, and nothing else of the framework

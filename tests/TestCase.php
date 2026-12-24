@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Infographic\Tests;
 
 use Illuminate\Foundation\Application;
+use Statamic\Facades\Fieldset;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\Fieldtypes\Fieldtypes\TrueFalse;
 use UAMSWeb\Aether\Infographic\ServiceProvider;
+use UAMSWeb\Aether\PageBuilder\ServiceProvider as PageBuilderServiceProvider;
+use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
@@ -22,7 +26,43 @@ abstract class TestCase extends AddonTestCase
     protected string $addonServiceProvider = ServiceProvider::class;
 
     /**
-     * Give each parallel worker its own add-on manifest.
+     * Serve the page builder's and the shared fieldsets under their namespaces, and register the
+     * `true_false` fieldtype, as a host that installs those packages does.
+     *
+     * Statamic's test case puts only this add-on in its manifest, so no
+     * dependency boots far enough to register its fieldsets or fieldtypes, and
+     * the Infographic fieldset imports fields from both fieldset packages,
+     * several of them `true_false` toggles from aether-fieldtypes.
+     */
+    #[\Override]
+    protected function setUp(): void
+    {
+        // Boot first, then serve the two dependencies' fieldsets under their namespaces
+        parent::setUp();
+        Fieldset::addNamespace('aether-page-builder', self::packageFieldsets(PageBuilderServiceProvider::class));
+        Fieldset::addNamespace('aether-shared', self::packageFieldsets(SharedServiceProvider::class));
+
+        // Register the toggle the shared fields use, which a host gets from aether-fieldtypes
+        TrueFalse::register();
+    }
+
+    /**
+     * The `resources/fieldsets` directory of the package a provider belongs to.
+     *
+     * @param  class-string  $provider  The package's service provider.
+     * @return string The directory.
+     */
+    private static function packageFieldsets(string $provider): string
+    {
+        return \dirname((string) new \ReflectionClass($provider)->getFileName(), 2).'/resources/fieldsets';
+    }
+
+    /**
+     * Register the page builder add-on's provider, which binds its block registry as one shared
+     * instance; without it each `app(BlockRegistry::class)` builds an empty registry, so the block this
+     * add-on registers is lost.
+     *
+     * This method also gives each parallel worker its own add-on manifest.
      *
      * Testbench's workers share one application skeleton, and Testbench gives each
      * its own `services.php` and `packages.php` but not Statamic's `addons.php`.
@@ -44,7 +84,12 @@ abstract class TestCase extends AddonTestCase
             $_SERVER['STATAMIC_ADDONS_CACHE'] = $manifest;
         }
 
-        return parent::getPackageProviders($app);
+        // Put the page builder provider directly before this add-on's
+        $providers = parent::getPackageProviders($app);
+        $at = array_search($this->addonServiceProvider, $providers, true);
+        array_splice($providers, $at === false ? \count($providers) : $at, 0, [PageBuilderServiceProvider::class]);
+
+        return $providers;
     }
 
     /**
