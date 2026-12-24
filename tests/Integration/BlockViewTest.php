@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Data;
-use Statamic\Fields\Field;
-use UAMSWeb\Aether\Infographic\BlockFieldset;
 use UAMSWeb\Aether\Infographic\Normalizer;
 use UAMSWeb\Aether\Infographic\Renderer;
 
@@ -18,43 +16,6 @@ use UAMSWeb\Aether\Infographic\Renderer;
  *
  * @command  vendor/bin/pest tests/Integration/BlockViewTest.php
  */
-
-/**
- * The block's markup for saved values, rendered through the host's page builder loop.
- *
- * The page carries its own `heading`, `intro` and `source`, so a block value
- * that fell back to the page's would show in the markup.
- *
- * @param  array<string, mixed>  $saved  The block's saved values.
- * @return string The markup.
- */
-function renderBlock(array $saved): string
-{
-    // Augment one block through the page builder field, as an entry's blueprint does
-    $block = ['id' => 'set1', 'type' => BlockFieldset::HANDLE, 'enabled' => true] + $saved + ['background_color' => 'bg-auto', 'content_width' => 'wide'];
-    $field = new Field('page_builder', ['type' => 'aether_page_builder']);
-    $field->setValue([$block]);
-    $field = $field->augment();
-    if (! $field instanceof Field) {
-        throw new RuntimeException('The page builder field did not augment.');
-    }
-
-    $value = $field->value();
-
-    // Write the host's loop once per process, then render it
-    $loop = sys_get_temp_dir().'/uamsweb-infographic-loop-'.getmypid().'.antlers.html';
-    if (! is_file($loop)) {
-        file_put_contents($loop, '{{ page_builder scope="block" }}{{ partial src="page_builder/{type}" }}{{ /page_builder }}');
-    }
-
-    return View::file($loop, [
-        'page_builder' => $value,
-        'heading' => 'Page heading',
-        'intro' => 'Page intro',
-        'source' => 'Page source',
-        'title' => 'Page title',
-    ])->render();
-}
 
 /**
  * The markup parsed as an HTML document.

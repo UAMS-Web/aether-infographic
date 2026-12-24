@@ -95,6 +95,7 @@
         "test": "pest --parallel --testsuite=Unit,Integration",
         "test:tia": "pest --tia --locally",
         "test:serial": "pest --testsuite=Unit,Integration",
+        "render:browser": "pest tests/Browser/RenderPagesTest.php",
         "stan": "phpstan analyse --no-progress --memory-limit=2G",
         "test:mutate-ignore": "@php .claude/skills/pest-testing/scripts/check-mutate-ignore.php",
         "test:parallel-safe": "@php scripts/check-parallel-safe-tests.php",

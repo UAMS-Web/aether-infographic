@@ -2,7 +2,7 @@
 
 A Statamic add-on for an Infographic page builder block: stat tiles and bar charts rendered as live text rather than an image, with every number carrying a source and an as-of date.
 
-The add-on is at its starting point: the package, its service provider and its test harness, with no block yet. The work that builds the block is tracked in this repository's [issues](https://github.com/UAMS-Web/aether-infographic/issues).
+The add-on registers the **Infographic** block with the page builder, renders it with its own stylesheet, and refuses a save whose numbers have no source or as-of date. The work that remains is tracked in this repository's [issues](https://github.com/UAMS-Web/aether-infographic/issues).
 
 ## Requirements
 
@@ -25,7 +25,17 @@ Statamic discovers the service provider through `extra.laravel.providers` in `co
 php artisan vendor:publish --tag=aether-infographic-config
 ```
 
-The file sets the most stat tiles (`limits.tiles`, 8), bar charts (`limits.charts`, 3) and rows per chart (`limits.rows`, 12) one block holds, and the range of heading levels an editor may choose (`limits.heading_levels`, 2 to 5).
+The block's stylesheet is published under the add-on's own tag, to `public/vendor/aether-infographic/css/infographic.css`; link it from the site's layout:
+
+```bash
+php artisan vendor:publish --tag=aether-infographic
+```
+
+```html
+<link rel="stylesheet" href="/vendor/aether-infographic/css/infographic.css">
+```
+
+The configuration file sets the most stat tiles (`limits.tiles`, 8), bar charts (`limits.charts`, 3) and rows per chart (`limits.rows`, 12) one block holds, and the range of heading levels an editor may choose (`limits.heading_levels`, 2 to 5).
 
 ## License
 

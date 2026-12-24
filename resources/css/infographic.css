@@ -1,0 +1,281 @@
+/*
+ * Infographic block, front end.
+ *
+ * The add-on publishes this file to `public/vendor/aether-infographic/css/`
+ * (`php artisan vendor:publish --tag=aether-infographic`), and the host's
+ * layout links it. It is plain CSS with no build step.
+ *
+ * UAMS brand: Cardinal #9D2235 for the numerals and bars, Base Gray #212121
+ * for text and #5D5B5C for secondary text, the values of the UAMS 2020 theme
+ * and of the WordPress Infographic block. Fonts, the background and the
+ * spacing between modules come from the host theme through the page builder's
+ * `uams-module` and `bg-*` classes. Contrast on white and on the theme gray
+ * #FAF8F9: #9D2235 7.7:1 and 7.3:1, #212121 16.1:1 and 15.2:1, #5D5B5C 6.7:1
+ * and 6.4:1. The bars carry no information the numbers beside them do not.
+ *
+ * Every rule is scoped under `.uamsweb-infographic`, so the theme's table,
+ * list and figure styles cannot reach in, and the block's cannot reach out.
+ * A host overrides a color by setting the custom property on that class.
+ */
+
+.uamsweb-infographic {
+	--uamsweb-infographic-cardinal: #9d2235;
+	--uamsweb-infographic-text: #212121;
+	--uamsweb-infographic-muted: #5d5b5c;
+	--uamsweb-infographic-rule: #c3c1c2;
+
+	color: var(--uamsweb-infographic-text);
+}
+
+.uamsweb-infographic *,
+.uamsweb-infographic *::before,
+.uamsweb-infographic *::after {
+	box-sizing: border-box;
+}
+
+/*
+ * The background runs the full page width; the content stops at the Wide
+ * (1020px) or Content (630px) width, the UAMS 2020 theme's two sizes.
+ */
+.uamsweb-infographic > .container-fluid {
+	max-width: 1020px;
+	margin-right: auto;
+	margin-left: auto;
+}
+
+.uamsweb-infographic.uamsweb-infographic--content > .container-fluid {
+	max-width: 630px;
+}
+
+/* The tiles and charts size to the block, not to the window. */
+.uamsweb-infographic .uamsweb-infographic__body {
+	min-width: 0;
+	container-type: inline-size;
+	container-name: uamsweb-infographic;
+}
+
+/* The theme's `sr-only` wins where it is loaded; this fallback has no specificity. */
+:where(.uamsweb-infographic .sr-only) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Links in the text only: the link under the numbers is the page builder's button, styled by the theme. */
+.uamsweb-infographic .uamsweb-infographic__body a {
+	color: var(--uamsweb-infographic-cardinal);
+	text-decoration: underline;
+	overflow-wrap: anywhere;
+}
+
+/* The heading and intro are centered, as in the theme's blocks; its `module-title` and `module-description` win where they set more. */
+:where(.uamsweb-infographic .module-title) {
+	margin: 0 0 1rem;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+:where(.uamsweb-infographic__intro) {
+	max-width: 35em;
+	margin: 0 auto 2rem;
+	font-size: 1.125rem;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+/*
+ * Tiles: the class ending in 1 to 4 is the length of the first row, from the
+ * Renderer: 2, 3 or 4 on one row, then 3+2, 3+3, 4+3 and 4+4, with a shorter
+ * last row centered. A block with no room for that many tiles at 12rem each
+ * has two to a row, then one; at the Content width (630px, about 37rem of
+ * column) that is two to a row for any count above one.
+ */
+
+.uamsweb-infographic .uamsweb-infographic__tiles {
+	--cols: 1;
+	--gap: 1.5rem;
+
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--gap);
+	justify-content: center;
+	margin: 0 0 2rem;
+	padding: 0;
+	list-style: none;
+}
+
+.uamsweb-infographic .uamsweb-infographic__tile {
+	flex: none;
+	width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.1px);
+	margin: 0;
+	padding: 0 0 0 1rem;
+	border-left: 4px solid var(--uamsweb-infographic-cardinal);
+}
+
+.uamsweb-infographic .uamsweb-infographic__stat {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.uamsweb-infographic .uamsweb-infographic__value {
+	display: block;
+	color: var(--uamsweb-infographic-cardinal);
+	font-size: clamp(2rem, 6cqi, 2.75rem);
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.uamsweb-infographic .uamsweb-infographic__label {
+	display: block;
+	margin-top: 0.25rem;
+	font-size: 1.125rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.uamsweb-infographic .uamsweb-infographic__detail {
+	margin: 0.25rem 0 0;
+	color: var(--uamsweb-infographic-muted);
+	overflow-wrap: anywhere;
+}
+
+/* A tile's or chart's own source, under it. */
+.uamsweb-infographic .uamsweb-infographic__item-source {
+	margin: 0.5rem 0 0;
+	color: var(--uamsweb-infographic-muted);
+	font-size: 0.875rem;
+	overflow-wrap: anywhere;
+}
+
+/* At 12rem each with their gaps, two tiles need 25.5rem, three need 39rem and four need 52.5rem. */
+@container uamsweb-infographic (min-width: 25.5rem) {
+	.uamsweb-infographic .uamsweb-infographic__tiles:not(.uamsweb-infographic__tiles--1) {
+		--cols: 2;
+	}
+}
+
+@container uamsweb-infographic (min-width: 39rem) {
+	.uamsweb-infographic .uamsweb-infographic__tiles.uamsweb-infographic__tiles--3 {
+		--cols: 3;
+	}
+}
+
+@container uamsweb-infographic (min-width: 52.5rem) {
+	.uamsweb-infographic .uamsweb-infographic__tiles.uamsweb-infographic__tiles--4 {
+		--cols: 4;
+	}
+}
+
+/* Charts: a table per chart, each row a label, a bar from zero and the value as text. */
+
+.uamsweb-infographic .uamsweb-infographic__chart {
+	display: block;
+	width: auto;
+	max-width: none;
+	margin: 0 0 2rem;
+	padding: 0;
+}
+
+.uamsweb-infographic .uamsweb-infographic__chart-title {
+	display: block;
+	margin: 0 0 0.75rem;
+	padding: 0;
+	color: var(--uamsweb-infographic-text);
+	text-align: left;
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+.uamsweb-infographic .uamsweb-infographic__table {
+	width: 100%;
+	margin: 0;
+	border: 0;
+	border-collapse: collapse;
+	background: none;
+	table-layout: auto;
+}
+
+.uamsweb-infographic .uamsweb-infographic__table tbody tr {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	gap: 0.25rem 1rem;
+	align-items: center;
+	padding: 0.5rem 0;
+	border: 0;
+	border-bottom: 1px solid var(--uamsweb-infographic-rule);
+	background: none;
+}
+
+.uamsweb-infographic .uamsweb-infographic__table th,
+.uamsweb-infographic .uamsweb-infographic__table td {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: 1rem;
+	text-align: left;
+	vertical-align: middle;
+}
+
+.uamsweb-infographic .uamsweb-infographic__row-label {
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+
+.uamsweb-infographic .uamsweb-infographic__row-value {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.5rem;
+	align-items: center;
+	min-width: 0;
+}
+
+/* The view sets `--bar-width` from zero to 100%; the bar takes three quarters of the cell at most, leaving room for the value. */
+.uamsweb-infographic .uamsweb-infographic__bar {
+	display: block;
+	flex: none;
+	width: calc(var(--bar-width, 0%) * 0.75);
+	height: 1rem;
+	background: var(--uamsweb-infographic-cardinal);
+}
+
+.uamsweb-infographic .uamsweb-infographic__number {
+	flex: 0 1 auto;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+	font-variant-numeric: tabular-nums;
+}
+
+/* In a narrow block, each row's label sits above its bar and value. */
+@container uamsweb-infographic (max-width: 30rem) {
+	.uamsweb-infographic .uamsweb-infographic__table tbody tr {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.uamsweb-infographic .uamsweb-infographic__source {
+	margin: 0;
+	color: var(--uamsweb-infographic-muted);
+	font-size: 0.9375rem;
+	overflow-wrap: anywhere;
+}
+
+/* Forced colors drop backgrounds; draw the bars in the text color so they stay visible. */
+@media (forced-colors: active) {
+	.uamsweb-infographic .uamsweb-infographic__bar {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
+
+	.uamsweb-infographic .uamsweb-infographic__tile {
+		border-left-color: CanvasText;
+	}
+}
