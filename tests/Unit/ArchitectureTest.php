@@ -2,7 +2,12 @@
 
 declare(strict_types=1);
 
+use UAMSWeb\Aether\Infographic\ApDate;
+use UAMSWeb\Aether\Infographic\BarScale;
+use UAMSWeb\Aether\Infographic\NumberFormat;
 use UAMSWeb\Aether\Infographic\Tests\Fixtures\ArchViolation;
+use UAMSWeb\Aether\Infographic\Tests\Fixtures\FrameworkCall;
+use UAMSWeb\Aether\Infographic\Unit;
 
 /**
  * The add-on's code ships no debugging or process-ending call.
@@ -24,3 +29,27 @@ arch('the add-on ships no debugging or process-ending call')
 arch('the call check sees a debugging call where one is made')
     ->expect(ArchViolation::class)
     ->toUse('var_dump');
+
+/**
+ * The framework a pure formatter must not reach: Laravel, Statamic, Carbon and
+ * the global helpers Laravel defines.
+ *
+ * @return list<string> Namespaces and function names.
+ */
+function frameworkReferences(): array
+{
+    return ['Illuminate', 'Statamic', 'Carbon', 'app', 'config', 'collect', 'now', 'today', 'trans', '__', 'data_get', 'value', 'optional', 'rescue', 'tap', 'str', 'cache', 'logger'];
+}
+
+arch('the formatters call no framework class or helper')
+    ->expect([NumberFormat::class, ApDate::class, BarScale::class, Unit::class])
+    ->not->toUse(frameworkReferences());
+
+// Controls for the formatter rule: the matcher sees a framework class and a helper where they are used
+arch('the framework check sees a framework class where one is used')
+    ->expect(FrameworkCall::class)
+    ->toUse('Illuminate');
+
+arch('the framework check sees a helper where one is called')
+    ->expect(FrameworkCall::class)
+    ->toUse('config');
