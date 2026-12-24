@@ -53,3 +53,13 @@ it('publishes a config file holding exactly the four limits and their defaults',
     // Expect the four limit keys, in order, at their defaults
     expect($published)->toBe(infographicDefaults());
 });
+
+it('publishes its stylesheet under the add-on tag, to the path the host layout links', function (): void {
+    // Read the paths published under the add-on's own tag
+    $paths = ServiceProvider::pathsToPublish(null, 'aether-infographic');
+
+    // Expect the stylesheet among them, published to public/vendor/aether-infographic/css
+    expect($paths)->toHaveKey(ServiceProvider::STYLESHEET_SOURCE)
+        ->and($paths[ServiceProvider::STYLESHEET_SOURCE])->toBe(public_path('vendor/aether-infographic/css/infographic.css'))
+        ->and(realpath(ServiceProvider::STYLESHEET_SOURCE))->toBe(realpath(__DIR__.'/../../resources/css/infographic.css'));
+});

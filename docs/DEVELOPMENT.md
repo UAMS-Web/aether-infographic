@@ -56,6 +56,10 @@ Then request `/cp/addons` as a super user, in a browser or in process, and confi
 
 `npm run build` writes the production build to `resources/dist`, which is committed. In the host, `php artisan vendor:publish --tag=aether-infographic --force` copies `resources/dist/build` to `public/vendor/aether-infographic/build`, and `statamic:install` does the same after a `composer update`. After publishing, the `/cp/addons` page references the built `cp-<hash>.js` and `cp-<hash>.css` under `/vendor/aether-infographic/build/assets/`. `npm ci` needs `vendor/statamic/cms`, because `@statamic/cms` is a `file:` link into it, so run `composer install` first.
 
+## The browser check
+
+`npm run test:browser` renders every fixture in `tests/Fixtures` and one block per tile count from 2 to 8 to static pages (`composer render:browser`, which runs `tests/Browser/RenderPagesTest.php` and writes `build/browser-pages`), then opens each in Chrome at 1280 and 320 CSS pixels with `tests/Browser/check.mjs`. It fails on any axe-core WCAG 2.2 AA violation, color contrast included; on a page that scrolls sideways, also under the WCAG text-spacing override; on tile rows other than 2, 3, 4, 3+2, 3+3, 4+3 and 4+4 at 1280 and one per row at 320; and on a bar that disappears under forced colors. The `low-contrast` fixture must be reported, which shows the contrast check can fail. Chrome comes from `CHROME_PATH`, the installed Chrome, or `npx playwright install chromium`. Set `THEME_CSS` to the host theme's built stylesheet to render with it in place of the small stand-in for the background classes. The check is not part of `composer ci` and not yet in CI: it joins the shared chain's `browser-tests` job once this repository's pin reaches `v0.35.0`.
+
 ## Editions can be added later
 
 An add-on declares no editions by default. Whether it can gain `["free", "pro"]` after a public tag without disturbing installs was measured in a host by pointing the path repository at a copy of an add-on without editions and then at one with `extra.statamic.editions` set to `["free", "pro"]`, each followed by `composer update` and a read of `Addon::get('<package>')`.

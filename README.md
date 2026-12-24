@@ -25,7 +25,17 @@ Statamic discovers the service provider through `extra.laravel.providers` in `co
 php artisan vendor:publish --tag=aether-infographic-config
 ```
 
-The file sets the most stat tiles (`limits.tiles`, 8), bar charts (`limits.charts`, 3) and rows per chart (`limits.rows`, 12) one block holds, and the range of heading levels an editor may choose (`limits.heading_levels`, 2 to 5).
+The block's stylesheet is published under the add-on's own tag, to `public/vendor/aether-infographic/css/infographic.css`; link it from the site's layout:
+
+```bash
+php artisan vendor:publish --tag=aether-infographic
+```
+
+```html
+<link rel="stylesheet" href="/vendor/aether-infographic/css/infographic.css">
+```
+
+The configuration file sets the most stat tiles (`limits.tiles`, 8), bar charts (`limits.charts`, 3) and rows per chart (`limits.rows`, 12) one block holds, and the range of heading levels an editor may choose (`limits.heading_levels`, 2 to 5).
 
 ## License
 
