@@ -8,6 +8,10 @@ The add-on is at its starting point: the package, its service provider and its t
 
 - PHP 8.4 or later
 - Statamic 6.43.2 or later
+- [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder) 0.1 or later, before 1.0
+- [`uams-web/aether-shared`](https://github.com/UAMS-Web/aether-shared) 0.3 or later, before 1.0
+
+Composer installs both with the add-on.
 
 ## Installation
 
@@ -20,6 +24,8 @@ Statamic discovers the service provider through `extra.laravel.providers` in `co
 ```bash
 php artisan vendor:publish --tag=aether-infographic-config
 ```
+
+The file sets the most stat tiles (`limits.tiles`, 8), bar charts (`limits.charts`, 3) and rows per chart (`limits.rows`, 12) one block holds, and the range of heading levels an editor may choose (`limits.heading_levels`, 2 to 5).
 
 ## License
 
