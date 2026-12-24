@@ -146,7 +146,33 @@ it('loads a fieldset that leaves out a limited field or holds no fields', functi
         ['handle' => 'charts', 'field' => ['type' => 'grid', 'fields' => [['handle' => 'title', 'field' => ['type' => 'text']]], 'max_rows' => 3, 'instructions' => 'Up to 3 charts. Each chart is a table of 2 to 12 rows, with a bar drawn beside each value.']],
         'not a field',
     ]])
-        ->and(BlockFieldset::withLimits(['title' => 'T'], new Limits))->toBe(['title' => 'T', 'fields' => []]);
+        ->and(BlockFieldset::withLimits(['title' => 'T'], new Limits))->toBe(['title' => 'T']);
+});
+
+it('writes the limits into a fieldset saved with sections, as a host override can be', function (): void {
+    // Split the file's fields across two sections, as the Control Panel's fieldset editor saves them
+    $fields = topFields();
+    $sectioned = ['title' => 'T', 'sections' => [
+        ['display' => 'Content', 'fields' => array_slice($fields, 0, 6)],
+        'not a section',
+        ['display' => 'Settings', 'fields' => array_slice($fields, 6)],
+    ]];
+
+    $after = BlockFieldset::withLimits($sectioned, new Limits(tiles: 4, charts: 2, rows: 6, minHeadingLevel: 3, maxHeadingLevel: 3));
+    $sections = $after['sections'] ?? null;
+    if (! is_array($sections) || ! is_array($sections[0] ?? null) || ! is_array($sections[0]['fields'] ?? null)) {
+        throw new RuntimeException('The sections were not kept.');
+    }
+
+    $content = ['fields' => $sections[0]['fields']];
+
+    expect(setting($content, 'tiles', 'max_rows'))->toBe(4)
+        ->and(setting($content, 'charts', 'max_rows'))->toBe(2)
+        ->and(setting($content, 'charts.rows', 'max_rows'))->toBe(6)
+        ->and(setting($content, 'heading_level', 'default'))->toBe('h3')
+        ->and($sections[1])->toBe('not a section')
+        ->and($sections[2])->toBe($sectioned['sections'][2])
+        ->and($after)->not->toHaveKey('fields');
 });
 
 it('names every field with lowercase letters, digits and underscores', function (): void {

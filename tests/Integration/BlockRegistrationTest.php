@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Validation\ValidationException;
 use Statamic\Facades\Fieldset;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
@@ -103,6 +104,28 @@ function optionKeys(string $path): array
     return is_array($options) ? array_column($options, 'key') : [];
 }
 
+/**
+ * The handles a block's values fail validation on.
+ *
+ * @param  array<string, mixed>  $values  The values the Control Panel submits for the block.
+ * @return list<string> The failing handles; empty when the values pass.
+ */
+function validationErrors(array $values): array
+{
+    $fields = Fieldset::findOrFail(BlockFieldset::FIELDSET)->fields()->addValues($values);
+    if (! $fields instanceof Fields) {
+        throw new RuntimeException('The block fields did not take the values.');
+    }
+
+    try {
+        $fields->validate();
+    } catch (ValidationException $validationException) {
+        return array_keys($validationException->errors());
+    }
+
+    return [];
+}
+
 it('lists Infographic in the page builder picker, in the Interactive group, importing its fieldset', function (): void {
     expect(interactiveSets()[BlockFieldset::HANDLE] ?? null)->toBe([
         'display' => 'Infographic',
@@ -193,4 +216,34 @@ it('refuses more tiles than the limit when the block is validated', function ():
     expect($rules)->toContain('max:8')
         ->and(validator(['tiles' => $tiles], ['tiles' => $rules])->fails())->toBeTrue()
         ->and(validator(['tiles' => array_slice($tiles, 0, 8)], ['tiles' => $rules])->fails())->toBeFalse();
+});
+
+it('saves a block with no link, whose link fields the Control Panel leaves out', function (): void {
+    // Validate what the Control Panel submits when the link toggle is off: the hidden link fields are left out
+    $values = [
+        'block_heading' => 'By the numbers',
+        'hide_block_heading' => false,
+        'heading_level' => 'h2',
+        'more_query' => false,
+        'background_color' => 'bg-auto',
+        'content_width' => 'wide',
+    ];
+
+    expect(validationErrors($values))->toBe([]);
+});
+
+it('requires the link fields once the link toggle is on', function (): void {
+    // Turn the link on without filling it in
+    $values = [
+        'block_heading' => 'By the numbers',
+        'hide_block_heading' => false,
+        'more_query' => true,
+        'more_heading' => '',
+        'more_button_text' => '',
+        'more_button_url' => '',
+        'background_color' => 'bg-auto',
+        'content_width' => 'wide',
+    ];
+
+    expect(validationErrors($values))->toContain('more_heading', 'more_button_text', 'more_button_url');
 });

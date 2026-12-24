@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\Infographic\Tests;
 use Illuminate\Foundation\Application;
 use Statamic\Facades\Fieldset;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\Fieldtypes\Fieldtypes\TrueFalse;
 use UAMSWeb\Aether\Infographic\ServiceProvider;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider as PageBuilderServiceProvider;
 use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
@@ -25,11 +26,13 @@ abstract class TestCase extends AddonTestCase
     protected string $addonServiceProvider = ServiceProvider::class;
 
     /**
-     * Serve the page builder's and the shared fieldsets under their namespaces, as a host that installs both does.
+     * Serve the page builder's and the shared fieldsets under their namespaces, and register the
+     * `true_false` fieldtype, as a host that installs those packages does.
      *
-     * Statamic's test case puts only this add-on in its manifest, so neither
-     * dependency boots far enough to register its fieldsets, and the
-     * Infographic fieldset imports fields from both.
+     * Statamic's test case puts only this add-on in its manifest, so no
+     * dependency boots far enough to register its fieldsets or fieldtypes, and
+     * the Infographic fieldset imports fields from both fieldset packages,
+     * several of them `true_false` toggles from aether-fieldtypes.
      */
     #[\Override]
     protected function setUp(): void
@@ -38,6 +41,9 @@ abstract class TestCase extends AddonTestCase
         parent::setUp();
         Fieldset::addNamespace('aether-page-builder', self::packageFieldsets(PageBuilderServiceProvider::class));
         Fieldset::addNamespace('aether-shared', self::packageFieldsets(SharedServiceProvider::class));
+
+        // Register the toggle the shared fields use, which a host gets from aether-fieldtypes
+        TrueFalse::register();
     }
 
     /**
@@ -52,8 +58,9 @@ abstract class TestCase extends AddonTestCase
     }
 
     /**
-     * Boot the page builder add-on ahead of this one, as a host does, so its block registry is bound
-     * as one shared instance when this add-on registers its block.
+     * Register the page builder add-on's provider, which binds its block registry as one shared
+     * instance; without it each `app(BlockRegistry::class)` builds an empty registry, so the block this
+     * add-on registers is lost.
      *
      * This method also gives each parallel worker its own add-on manifest.
      *

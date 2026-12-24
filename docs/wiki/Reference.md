@@ -40,7 +40,7 @@ These handles are stable: content saved under them keeps working across releases
 | --- | --- | --- | --- |
 | `block_heading` | Text | Text; required | Empty |
 | `hide_block_heading` | Toggle | Yes or no | No |
-| `heading_level` | Select | `h2` to `h5`, or the configured range | `h2` |
+| `heading_level` | Select | `h2` to `h5`, or the configured range | `h2`, or the lowest configured level |
 | `intro` | Bard, saved as HTML | One paragraph; links, bold and italic are kept | Empty |
 | `tiles` | Grid | Up to the configured number of tiles | None |
 | `tiles.value` | Text | Shown exactly as typed; required | Empty |
@@ -76,4 +76,4 @@ These handles are stable: content saved under them keeps working across releases
 | `background_color` | Select | `bg-auto`, `bg-white` or `bg-gray` | `bg-auto` |
 | `content_width` | Select | `wide` or `content` | `wide` |
 
-The heading, the background and the link fields come from the page builder's common block fields and the shared footer link fields, so they behave as they do in the other page builder blocks. A tile's or chart's own source fields are saved only while its **Different source or date** toggle is on.
+The heading, the background and the link fields come from the page builder's common block fields and the shared footer link fields, so they behave as they do in the other page builder blocks. The Control Panel saves a tile's or chart's own source fields only while its **Different source or date** toggle is on. The block reads those fields whenever they hold a value, so content written another way, such as by an import, uses them whatever the toggle says.

@@ -32,8 +32,10 @@ final class BlockFieldset
     /**
      * The fieldset's contents with the limits written into the tiles, charts, rows and heading level fields.
      *
-     * A field the contents do not hold is left out of the change, so a host
-     * override of the fieldset that removes one still loads.
+     * The fields are found at the top level or in sections, since a fieldset
+     * the Control Panel saves with sections, such as a host's override of this
+     * one, holds them there. A field the contents do not hold is left out of
+     * the change, so an override that removes one still loads.
      *
      * @param  array<array-key, mixed>  $contents  The parsed fieldset.
      * @param  Limits  $limits  The limits to write.
@@ -41,8 +43,33 @@ final class BlockFieldset
      */
     public static function withLimits(array $contents, Limits $limits): array
     {
-        $fields = is_array($contents['fields'] ?? null) ? $contents['fields'] : [];
+        // Write the limits into the top-level fields
+        if (is_array($contents['fields'] ?? null)) {
+            $contents['fields'] = self::fieldsWithLimits($contents['fields'], $limits);
+        }
 
+        // Write them into each section's fields
+        if (is_array($contents['sections'] ?? null)) {
+            foreach ($contents['sections'] as $index => $section) {
+                if (is_array($section) && is_array($section['fields'] ?? null)) {
+                    $section['fields'] = self::fieldsWithLimits($section['fields'], $limits);
+                    $contents['sections'][$index] = $section;
+                }
+            }
+        }
+
+        return $contents;
+    }
+
+    /**
+     * A list of fields with the limits written into the tiles, charts, rows and heading level fields.
+     *
+     * @param  array<array-key, mixed>  $fields  The fields.
+     * @param  Limits  $limits  The limits to write.
+     * @return array<array-key, mixed> The fields with the limits written in.
+     */
+    private static function fieldsWithLimits(array $fields, Limits $limits): array
+    {
         foreach ($fields as $index => $field) {
             if (! is_array($field)) {
                 continue;
@@ -56,9 +83,7 @@ final class BlockFieldset
             };
         }
 
-        $contents['fields'] = $fields;
-
-        return $contents;
+        return $fields;
     }
 
     /**

@@ -334,6 +334,7 @@ fields:
     config:
       validate:
         - required
+        - sometimes
       if:
         more_query: 'equals true'
   -
