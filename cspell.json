@@ -17,10 +17,10 @@
     "overrides": [
         // A repository name, cited as the source of the decision the comment describes.
         { "filename": "rector.php", "words": ["uamswp"] },
-        // The same repository name, cited as the source the formatters and their tests are ported from.
-        { "filename": ["src/{NumberFormat,ApDate,BarScale,InlineHtml,Normalizer,Renderer}.php", "tests/Unit/{NumberFormat,ApDate,BarScale,InlineHtml,Normalizer,Renderer}Test.php"], "words": ["uamswp"] },
+        // The same repository name, cited as the source the formatters and their tests are ported from, and in the decision log and the wiki's project page.
+        { "filename": ["src/{NumberFormat,ApDate,BarScale,InlineHtml,Normalizer,Renderer}.php", "tests/Unit/{NumberFormat,ApDate,BarScale,InlineHtml,Normalizer,Renderer}Test.php", "docs/DECISIONS.md", "docs/wiki/Project.md"], "words": ["uamswp"] },
         // The block's handle and fieldset name: the page builder names every block `uamsweb_block_*`, and the block's CSS classes take the same prefix.
-        { "filename": ["resources/fieldsets/uamsweb_block_infographic.yaml", "src/BlockFieldset.php", "tests/TestCase.php", "tests/Unit/BlockFieldsetTest.php", "tests/Integration/BlockRegistrationTest.php", "tests/Integration/BlockViewTest.php", "tests/Integration/InfographicBlockTagTest.php", "src/Tags/InfographicBlock.php", "docs/wiki/Reference.md", "tests/Pest.php", "tests/Unit/StylesheetTest.php", "tests/Browser/RenderPagesTest.php", "tests/Browser/check.mjs", "docs/DECISIONS.md"], "words": ["uamsweb"] }
+        { "filename": ["resources/fieldsets/uamsweb_block_infographic.yaml", "src/BlockFieldset.php", "tests/TestCase.php", "tests/Unit/BlockFieldsetTest.php", "tests/Integration/BlockRegistrationTest.php", "tests/Integration/BlockViewTest.php", "tests/Integration/InfographicBlockTagTest.php", "src/Tags/InfographicBlock.php", "docs/wiki/Block-settings.md", "tests/Pest.php", "tests/Unit/StylesheetTest.php", "tests/Browser/RenderPagesTest.php", "tests/Browser/check.mjs", "docs/DECISIONS.md", "docs/wiki/Troubleshooting.md", "README.md"], "words": ["uamsweb"] }
     ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.

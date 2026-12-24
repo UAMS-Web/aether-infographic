@@ -2,21 +2,26 @@
 
 **Getting started**
 
+- [Using the block](Using-the-block.md)
 - [Installation (README)](https://github.com/UAMS-Web/aether-infographic#installation)
-- [Walkthrough](Walkthrough.md)
 
-**Guides**
+**Guides for editors**
 
-- [Task guide](Task-guide.md)
+- [Writing numbers in AP style](Writing-numbers-in-AP-style.md)
+
+**Guides for developers**
+
+- [Cutting a release](Cutting-a-release.md)
+
+**Reference**
+
+- [Block settings](Block-settings.md)
+- [Accessibility](Accessibility.md)
+- [README](https://github.com/UAMS-Web/aether-infographic#readme)
 
 **Troubleshooting**
 
 - [Troubleshooting](Troubleshooting.md)
-
-**Reference**
-
-- [Reference](Reference.md)
-- [README](https://github.com/UAMS-Web/aether-infographic#readme)
 
 **Project**
 
