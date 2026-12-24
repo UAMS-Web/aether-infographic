@@ -92,6 +92,9 @@ jobs:
       # Runs `npm run test:browser` in Chrome on a Linux runner: axe-core, reflow, text spacing, tile
       # rows and forced colors over the rendered fixtures (UAMS-Web/aether-infographic#38).
       browser-tests: true
+      # `.npmrc` sets `engine-strict`, and `package.json` needs npm 11.10.0 or later for
+      # `min-release-age`; the chain's Node jobs install it before `npm ci`, as the jobs below do.
+      npm-version: ^11.10.0
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
