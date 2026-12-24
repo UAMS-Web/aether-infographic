@@ -32,7 +32,7 @@ final class SourcesAndDates implements DataAwareRule, ValidationRule
      * @var bool
      */
     // A property default holds no executable line, so coverage reports its one mutant as uncovered,
-    // although nine tests in tests/Integration/SourcesAndDatesTest.php fail when it is false.
+    // although every refusal of an empty Source in tests/Integration/SourcesAndDatesTest.php fails when it is false.
     // @pest-mutate-ignore: TrueToFalse
     public $implicit = true;
 
@@ -57,7 +57,7 @@ final class SourcesAndDates implements DataAwareRule, ValidationRule
     }
 
     /**
-     * Fail once for each source or date a number lacks, naming the block and the tile or chart.
+     * Fail once for each source or date a number lacks or cannot show, and for a block with one tile, naming the block and the tile or chart.
      *
      * @param  string  $attribute  The Source field's path, such as `page_builder.0.source_text`.
      * @param  mixed  $value  The Source field's value, read again with the rest of the block.
@@ -68,15 +68,17 @@ final class SourcesAndDates implements DataAwareRule, ValidationRule
         // The block is what holds the Source field: the data itself when the fieldset is validated alone
         $block = Arr::wrap(str_contains($attribute, '.') ? Arr::get($this->data, substr($attribute, 0, (int) strrpos($attribute, '.'))) : $this->data);
 
-        // Check the block as it would render, within the configured limits
-        $heading = is_string($block['block_heading'] ?? null) ? trim($block['block_heading']) : '';
-        $name = $heading === '' ? __('aether-infographic::validation.untitled') : $heading;
+        // Check the block as it would render, within the configured limits, naming it by its heading as rendered
+        $result = Normalizer::fromBlock($block);
+        $heading = $result['infographic']->heading;
+        $name = $heading === '' ? __('aether-infographic::validation.untitled') : '"'.$heading.'"';
 
-        foreach (Normalizer::fromBlock($block)['warnings'] as $warning) {
-            $key = self::messageKey($warning->code);
+        foreach ($result['warnings'] as $warning) {
+            // A block date nothing shows is reported to the editor elsewhere, and never refuses a save
+            $key = $warning->code === Warning::DATE_INVALID && ! $result['infographic']->usesBlockDate() ? null : self::messageKey($warning->code);
             if ($key !== null) {
-                // An item's warning names it first; a block's names nothing
-                $replace = $warning->args === [] ? ['block' => $name] : ['block' => $name, 'item' => (string) $warning->args[0]];
+                // An item's warning names the tile or chart first; the others name only the block
+                $replace = str_starts_with($warning->code, 'item_') ? ['block' => $name, 'item' => implode(', ', $warning->args)] : ['block' => $name];
                 $fail('aether-infographic::validation.'.$key)->translate($replace);
             }
         }

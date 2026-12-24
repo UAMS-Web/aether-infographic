@@ -37,4 +37,16 @@ final readonly class Infographic
     {
         return array_map(static fn (Tile|Chart $item): ?Source => $item->source, [...$this->tiles, ...$this->charts]);
     }
+
+    /**
+     * Whether the block's date is shown: by a tile or chart without its own source or date, or by a block that shows nothing yet.
+     *
+     * @return bool True when the block's date is shown.
+     */
+    public function usesBlockDate(): bool
+    {
+        $sources = $this->itemSources();
+
+        return $sources === [] || array_any($sources, static fn (?Source $source): bool => ! $source instanceof Source);
+    }
 }

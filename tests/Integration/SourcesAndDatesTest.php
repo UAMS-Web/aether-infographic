@@ -174,12 +174,24 @@ it("refuses an As Of date that is not a date, the block's or a tile's", function
     ]);
 });
 
-it('names a block with no heading as this infographic', function (mixed $heading): void {
-    expect(sourceErrors(submittedBlock('basic', ['block_heading' => $heading, 'source_text' => ''])))->toBe(['Add a source for the numbers in "this infographic", or give each tile and chart its own.']);
-})->with(['empty' => [''], 'spaces' => ['   '], 'none' => [null]]);
+it('describes a block with no heading in place of naming it', function (mixed $heading): void {
+    $tiles = loadFixture('basic')['tiles'] ?? null;
+    if (! is_array($tiles)) {
+        throw new RuntimeException('The basic fixture has no tiles.');
+    }
 
-it('names the block by its heading without the spaces around it', function (): void {
-    expect(sourceErrors(submittedBlock('basic', ['block_heading' => '  By the numbers  ', 'source_text' => ''])))->toBe(['Add a source for the numbers in "By the numbers", or give each tile and chart its own.']);
+    expect(sourceErrors(submittedBlock('basic', ['block_heading' => $heading, 'source_text' => '', 'tiles' => array_slice($tiles, 0, 1)])))->toBe([
+        'An Infographic block with no heading has one tile. Add a second tile or remove it.',
+        'Add a source for the numbers in an Infographic block with no heading, or give each tile and chart its own.',
+    ]);
+})->with(['empty' => [''], 'spaces' => ['   '], 'tags only' => ['<b></b>'], 'none' => [null]]);
+
+it('names the block by its heading as it renders, without tags or extra spaces', function (): void {
+    expect(sourceErrors(submittedBlock('basic', ['block_heading' => '  By the <b>numbers</b>   today ', 'source_text' => ''])))->toBe(['Add a source for the numbers in "By the numbers today", or give each tile and chart its own.']);
+});
+
+it('saves a block date that is not a date when nothing uses it', function (): void {
+    expect(pageBuilderErrors([submittedBlock('own-sources', ['as_of' => 'last fall'])]))->toBe([]);
 });
 
 it('saves a block whose only warnings do not refuse a save', function (): void {

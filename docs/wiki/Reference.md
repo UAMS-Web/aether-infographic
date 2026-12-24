@@ -95,7 +95,7 @@ The block refuses to save until every number it shows has a source and an **As O
 - the block has no source and a tile or chart uses it (one with no source of its own, or with only its own date), or the block shows nothing yet;
 - the block has no **As Of** date and a tile or chart uses it (one with neither a source nor a date of its own), or the block shows nothing yet;
 - a tile or chart has its own source and no date of its own (the block's date is never shown with another source);
-- an **As Of** date, the block's or a tile's or chart's, is not a date in the form `YYYY-MM-DD` or `YYYY-MM`;
+- an **As Of** date that is shown, the block's or a tile's or chart's, is not a date in the form `YYYY-MM-DD` or `YYYY-MM` (a block date nothing shows does not refuse the save);
 - the block has exactly one tile (add a second tile or remove it).
 
-A block with no tiles, or with two or more, is accepted. The rule reads what is saved, so a tile's or chart's own source fields count only while its **Different source or date** toggle is on. The messages are in the add-on's `lang/en/validation.php`, which a host can override by publishing the `aether-infographic-translations` tag.
+The tile count passes with no tiles, or with two or more. The rule reads what is saved, so a tile's or chart's own source fields count only while its **Different source or date** toggle is on. As with Statamic's own rules, a block that is switched off in the page builder is still checked. The messages are in the add-on's `lang/en/validation.php`, which a host can override by publishing the `aether-infographic-translations` tag.

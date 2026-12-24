@@ -260,6 +260,15 @@ it('reports a block date that is not real even when no item uses it', function (
     expect(warningCodes(normalize(['as_of' => 'soon'] + loadFixture('own-sources'))))->toBe(['date_invalid']);
 });
 
+it('says whether the block date is shown', function (string $fixture, bool $shown): void {
+    expect(normalize(loadFixture($fixture))['infographic']->usesBlockDate())->toBe($shown);
+})->with([
+    'every item with its own source' => ['own-sources', false],
+    'some items with their own source' => ['item-sources', true],
+    'no item with its own source' => ['basic', true],
+    'nothing to show yet' => ['empty', true],
+]);
+
 it('ignores attributes of the wrong type', function (): void {
     $result = normalize([
         'block_heading' => ['array'],
