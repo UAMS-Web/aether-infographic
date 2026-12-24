@@ -26,7 +26,7 @@ On Dec. 24, 2026, for v0.1.0, `npm run test:browser` ran in Google Chrome 159 on
 - **Tile rows:** 2, 3, 4, 3+2, 3+3, 4+3 and 4+4 at the Wide width, pairs at the Content width, and one per row at 320 pixels, with the last row centered.
 - **Forced colors:** with forced colors emulated, every bar that has a width keeps a color that differs from the background behind it. With the stylesheet's forced-colors rules removed, the same check fails on every page with bars.
 
-The check runs by hand for now ([Development guide](https://github.com/UAMS-Web/aether-infographic/blob/main/docs/DEVELOPMENT.md#the-browser-check)); running it on every pull request is [issue #38](https://github.com/UAMS-Web/aether-infographic/issues/38). Safari, Firefox and macOS browsers are not yet checked, and neither is the block under a site theme's own stylesheet.
+CI runs the same check on every pull request, in Chrome on Linux ([Development guide](https://github.com/UAMS-Web/aether-infographic/blob/main/docs/DEVELOPMENT.md#the-browser-check)). Safari, Firefox and macOS browsers are not yet checked, and neither is the block under a site theme's own stylesheet.
 
 ## Still to check by hand before wide use
 

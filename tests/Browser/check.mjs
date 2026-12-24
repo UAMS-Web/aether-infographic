@@ -65,6 +65,7 @@ if (!browser) {
 	console.error('No Chrome found: set CHROME_PATH, install Chrome, or run npx playwright install chromium.');
 	process.exit(2);
 }
+console.log(`browser=${browser.version()}`);
 
 const spacing = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
 const overflowOf = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
