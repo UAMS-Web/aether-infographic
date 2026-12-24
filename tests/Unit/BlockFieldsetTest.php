@@ -198,7 +198,7 @@ it('names every field with lowercase letters, digits and underscores', function 
 
 it('lists every field handle in the wiki reference as stable', function (): void {
     $fields = topFields();
-    $reference = (string) file_get_contents(__DIR__.'/../../docs/wiki/Reference.md');
+    $reference = (string) file_get_contents(__DIR__.'/../../docs/wiki/Block-settings.md');
 
     expect($reference)->toContain('## Block fields');
 

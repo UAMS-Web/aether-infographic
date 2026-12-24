@@ -97,3 +97,33 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Reading the colors from the host theme's variables: the add-on could not build or check its stylesheet alone. Setting the background in the stylesheet: Auto would stop alternating with the neighboring blocks.
 
 **Companion.** `UAMS-Web/aether-infographic#11`.
+
+## 2026-12-24: Numbers, dates and bar widths are worked out in pure classes (#5)
+
+**Decision.** `NumberFormat`, `ApDate` and `BarScale` format the numbers, write the AP-style dates and scale the bars; `Normalizer` and `Renderer` turn the block's saved values into what the view prints. None of them calls a Statamic or Laravel class or helper, which `tests/Unit/ArchitectureTest.php` enforces, and the Antlers view only escapes and prints.
+
+**Why.** The numbers must read the same way on every page, so each rule lives in one place that a unit test can reach without booting Statamic. The rules are the WordPress Infographic block's (`UAMS-Web/uamswp-infographic`), ported with its test cases, so the two blocks write a number the same way. The save rule (#8) reads the same normalizer, so what it accepts is what the page shows.
+
+**Rejected.** Formatting in Antlers modifiers or in the view: the rules would be spread over a template no unit test reaches. Locale-aware formatting: the block writes AP style only.
+
+**Companion.** `UAMS-Web/aether-infographic#5`, `UAMS-Web/aether-infographic#6`.
+
+## 2026-12-24: The block's limits live in the add-on's configuration (#4)
+
+**Decision.** `config/aether-infographic.php` holds the most tiles (8), charts (3) and rows (12) a block shows and the range of heading levels (2 to 5). `Limits::fromConfig()` reads them, falling back to the defaults for a value that is missing or out of range, and `BlockFieldset::withLimits()` writes them into the fieldset, so the Control Panel accepts no more than the page shows.
+
+**Why.** The defaults are the WordPress block's, and a site that needs fewer or more changes one published file instead of the fieldset. Reading the limits in one class keeps the save rule, the renderer and the Control Panel on the same numbers.
+
+**Rejected.** No alternative was weighed on the issues. Fixed limits in the fieldset, the one the configuration replaces, would leave a site unable to change them without overriding the fieldset.
+
+**Companion.** `UAMS-Web/aether-infographic#4`, `UAMS-Web/aether-infographic#7`.
+
+## 2026-12-24: Every number needs a source and an As Of date before the entry saves (#8)
+
+**Decision.** The `SourcesAndDates` rule on the block's **Source** field refuses the save while a tile or chart has no source or no date, its own or the block's; while a tile or chart has its own source and no date of its own; while a date the source line shows is not `YYYY-MM-DD` or `YYYY-MM`; or while the block has exactly one tile. It reads the block through the normalizer, so it refuses exactly what the source line would leave out.
+
+**Why.** A number with no source or date reads as fact with no provenance. The WordPress block holds the save in the editor for the same cases, and the Control Panel counterpart keeps the two blocks to one standard. The block's date is never shown with another source, because it may not be true of that source's numbers.
+
+**Rejected.** Requiring the block's source and date always: the WordPress block asks for them only while a tile or chart uses them. Refusing a malformed block date that nothing shows: no reader sees it, so it misleads nobody.
+
+**Companion.** `UAMS-Web/aether-infographic#8`.

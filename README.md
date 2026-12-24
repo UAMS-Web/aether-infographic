@@ -37,6 +37,14 @@ php artisan vendor:publish --tag=aether-infographic
 
 The configuration file sets the most stat tiles (`limits.tiles`, 8), bar charts (`limits.charts`, 3) and rows per chart (`limits.rows`, 12) one block holds, and the range of heading levels an editor may choose (`limits.heading_levels`, 2 to 5).
 
+## The block
+
+The add-on registers the block with the page builder's `BlockRegistry` as `uamsweb_block_infographic`, listed as **Infographic** in the **Interactive** group. It is offered wherever the add-on is installed; to turn it off on one site, add `uamsweb_block_infographic` to the page builder's `blocks.disabled` configuration.
+
+The block's field handles are stable: content saved under them keeps working across releases, and a change to one is a breaking change. Each handle, its values and its default are in the wiki's [Block settings](https://github.com/UAMS-Web/aether-infographic/wiki/Block-settings) page.
+
+The [wiki](https://github.com/UAMS-Web/aether-infographic/wiki) holds the rest of the documentation: using the block, writing numbers in AP style, accessibility and troubleshooting.
+
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
