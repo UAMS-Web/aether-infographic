@@ -87,3 +87,15 @@ These handles are stable: content saved under them keeps working across releases
 | `content_width` | Select | `wide` or `content` | `wide` |
 
 The heading, the background and the link fields come from the page builder's common block fields and the shared footer link fields, so they behave as they do in the other page builder blocks. The Control Panel saves a tile's or chart's own source fields only while its **Different source or date** toggle is on. The block reads those fields whenever they hold a value, so content written another way, such as by an import, uses them whatever the toggle says.
+
+### Sources and dates on save
+
+The block refuses to save until every number it shows has a source and an **As Of** date, its own or the block's. The rule runs on the block's **Source** field and checks the block through the same code that renders it, so what it accepts is what the source line shows. It refuses the save, with a message under the block's **Source** field naming the block's heading and, for a tile or chart, its label or title, when:
+
+- the block has no source and a tile or chart uses it (one with no source of its own, or with only its own date), or the block shows nothing yet;
+- the block has no **As Of** date and a tile or chart uses it (one with neither a source nor a date of its own), or the block shows nothing yet;
+- a tile or chart has its own source and no date of its own (the block's date is never shown with another source);
+- an **As Of** date, the block's or a tile's or chart's, is not a date in the form `YYYY-MM-DD` or `YYYY-MM`;
+- the block has exactly one tile (add a second tile or remove it).
+
+A block with no tiles, or with two or more, is accepted. The rule reads what is saved, so a tile's or chart's own source fields count only while its **Different source or date** toggle is on. The messages are in the add-on's `lang/en/validation.php`, which a host can override by publishing the `aether-infographic-translations` tag.
