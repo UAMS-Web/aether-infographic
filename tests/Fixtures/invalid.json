@@ -1,0 +1,67 @@
+{
+	"block_heading": "Invalid input",
+	"heading_level": 9,
+	"tiles": [
+		{
+			"value": "40",
+			"label": "",
+			"detail": "PLANTED-EMPTY-LABEL-TILE"
+		},
+		{
+			"value": "12",
+			"label": "valid tile",
+			"detail": ""
+		}
+	],
+	"charts": [
+		{
+			"title": "Mixed rows",
+			"unit": "furlongs",
+			"sort": "sideways",
+			"rows": [
+				{
+					"label": "Negative",
+					"value": -5,
+					"display": "PLANTED-NEGATIVE"
+				},
+				{
+					"label": "Text",
+					"value": "twelve",
+					"display": "PLANTED-TEXT"
+				},
+				{
+					"label": "",
+					"value": 7,
+					"display": "PLANTED-EMPTY-ROW-LABEL"
+				},
+				{
+					"label": "Good one",
+					"value": 3,
+					"display": ""
+				},
+				{
+					"label": "Good two",
+					"value": "1,200",
+					"display": ""
+				}
+			]
+		},
+		{
+			"title": "",
+			"unit": "number",
+			"rows": [
+				{
+					"label": "PLANTED-UNTITLED-CHART",
+					"value": 1
+				},
+				{
+					"label": "b",
+					"value": 2
+				}
+			]
+		}
+	],
+	"source_text": "Valid source",
+	"source_url": "javascript:alert('PLANTED-URL')",
+	"as_of": "2026-02-30"
+}

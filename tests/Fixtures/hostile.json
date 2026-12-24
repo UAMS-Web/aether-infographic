@@ -1,0 +1,45 @@
+{
+	"block_heading": "Hostile \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+	"intro": "Intro <a href=\"javascript:alert(3)\" onclick=\"alert(4)\">link</a> <script>alert(5)</script>\"><script>alert(1)</script><img src=x onerror=alert(2)>",
+	"tiles": [
+		{
+			"value": "\"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"label": "label \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"detail": "detail <em onmouseover=\"alert(6)\">em</em> \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"source_text": "Tile source \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"source_url": "https://www.uams.edu/?q='x'&y=1",
+			"as_of": "2026-06"
+		},
+		{
+			"value": "2",
+			"label": "plain tile that uses the block's source",
+			"detail": ""
+		}
+	],
+	"charts": [
+		{
+			"title": "Title \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"unit": "number",
+			"label_heading": "\"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"value_heading": "\"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"rows": [
+				{
+					"label": "Row \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+					"value": 5,
+					"display": "\"><script>alert(1)</script><img src=x onerror=alert(2)>"
+				},
+				{
+					"label": "Row two",
+					"value": "3",
+					"display": ""
+				}
+			],
+			"source_text": "Chart source \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"source_url": "javascript:alert(8)",
+			"as_of": "2026-06"
+		}
+	],
+	"source_text": "Source \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+	"source_url": "https://example.com/\"><script>alert(7)</script>",
+	"as_of": "2026-12-11"
+}

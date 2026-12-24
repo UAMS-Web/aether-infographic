@@ -1,0 +1,15 @@
+{
+	"block_heading": "Planted failure",
+	"tiles": [
+		{
+			"value": "99",
+			"label": "pale label",
+			"detail": ""
+		}
+	],
+	"charts": [],
+	"source_text": "UAMS Office of the Registrar",
+	"source_url": "https://www.uams.edu/registrar/",
+	"as_of": "2026-12-11",
+	"class_name": "uamswp-ig-test-low-contrast"
+}
