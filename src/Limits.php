@@ -49,25 +49,24 @@ final readonly class Limits
         }
 
         return new self(
-            tiles: self::whole($config['tiles'] ?? null, 1, PHP_INT_MAX, $defaults->tiles),
-            charts: self::whole($config['charts'] ?? null, 1, PHP_INT_MAX, $defaults->charts),
-            rows: self::whole($config['rows'] ?? null, 2, PHP_INT_MAX, $defaults->rows),
+            tiles: self::count($config['tiles'] ?? null, 1, $defaults->tiles),
+            charts: self::count($config['charts'] ?? null, 1, $defaults->charts),
+            rows: self::count($config['rows'] ?? null, 2, $defaults->rows),
             minHeadingLevel: $min,
             maxHeadingLevel: $max,
         );
     }
 
     /**
-     * A configured whole number, or the default when it is not one or falls outside a range.
+     * A configured count, or the default when it is not a whole number of at least the lowest allowed.
      *
      * @param  mixed  $value  The configured value.
      * @param  int  $min  The lowest value allowed.
-     * @param  int  $max  The highest value allowed.
      * @param  int  $default  The value to use instead.
-     * @return int The number.
+     * @return int The count.
      */
-    private static function whole(mixed $value, int $min, int $max, int $default): int
+    private static function count(mixed $value, int $min, int $default): int
     {
-        return is_int($value) && $value >= $min && $value <= $max ? $value : $default;
+        return is_int($value) && $value >= $min ? $value : $default;
     }
 }
