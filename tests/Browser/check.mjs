@@ -101,9 +101,11 @@ for (const file of pages) {
 		}
 
 		// Each tile count has its own rows: one row up to four, then two, the longer first, and the last one centered.
+		// At the Content width the column holds two tiles a row, so a count above two splits into pairs.
 		if (file.startsWith('tiles-')) {
-			const count = file.match(/\d+/)[0];
-			const expected = width === 1280 ? { 2: '2', 3: '3', 4: '4', 5: '3+2', 6: '3+3', 7: '4+3', 8: '4+4' }[count] : Array(Number(count)).fill(1).join('+');
+			const count = Number(file.match(/\d+/)[0]);
+			const pairs = Array(Math.floor(count / 2)).fill(2).concat(count % 2 ? [1] : []).join('+');
+			const expected = width === 320 ? Array(count).fill(1).join('+') : file.includes('--content') ? pairs : { 2: '2', 3: '3', 4: '4', 5: '3+2', 6: '3+3', 7: '4+3', 8: '4+4' }[count];
 			const { rows, offCenter } = await page.evaluate(() => {
 				const list = document.querySelector('.uamsweb-infographic__tiles');
 				const byTop = new Map();

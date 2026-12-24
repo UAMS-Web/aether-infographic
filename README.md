@@ -2,7 +2,7 @@
 
 A Statamic add-on for an Infographic page builder block: stat tiles and bar charts rendered as live text rather than an image, with every number carrying a source and an as-of date.
 
-The add-on is at its starting point: the package, its service provider and its test harness, with no block yet. The work that builds the block is tracked in this repository's [issues](https://github.com/UAMS-Web/aether-infographic/issues).
+The add-on registers the **Infographic** block with the page builder, renders it with its own stylesheet, and refuses a save whose numbers have no source or as-of date. The work that remains is tracked in this repository's [issues](https://github.com/UAMS-Web/aether-infographic/issues).
 
 ## Requirements
 

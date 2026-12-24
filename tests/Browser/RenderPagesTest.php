@@ -12,7 +12,7 @@ declare(strict_types=1);
  * 2020 theme's colors, Auto taking the gray (the harder case for contrast); with
  * `THEME_CSS` set to the host theme's built stylesheet, that is linked instead.
  *
- * Pages go to `BROWSER_PAGES_DIR`, or `build/browser-pages`; pages already there
+ * Pages go to `build/browser-pages`, which `check.mjs` reads; pages already there
  * are removed first, so the check never reads one left by an earlier run.
  *
  * @command  composer render:browser
@@ -43,8 +43,13 @@ function browserFileUrl(string $path): string
 function browserPage(string $title, string $block, string $wrapperClass = ''): string
 {
     $theme = getenv('THEME_CSS');
-    $head = is_string($theme) && $theme !== ''
-        ? '<link rel="stylesheet" href="'.htmlspecialchars(browserFileUrl((string) realpath($theme)), ENT_QUOTES).'">'
+    $themePath = is_string($theme) && $theme !== '' ? realpath($theme) : null;
+    if ($themePath === false) {
+        throw new RuntimeException('THEME_CSS names '.$theme.', which cannot be read.');
+    }
+
+    $head = is_string($themePath)
+        ? '<link rel="stylesheet" href="'.htmlspecialchars(browserFileUrl($themePath), ENT_QUOTES).'">'
         : '<style>body{margin:0;font-family:sans-serif}.bg-white{background:#fff}.bg-gray,.bg-auto{background:#faf8f9}.uams-module{padding:2rem 0}.container-fluid{padding:0 1rem}</style>';
     $stylesheet = (string) realpath(__DIR__.'/../../resources/css/infographic.css');
 
@@ -57,8 +62,7 @@ function browserPage(string $title, string $block, string $wrapperClass = ''): s
 
 it('renders every fixture and tile count to a page', function (): void {
     // Start from an empty output directory
-    $env = getenv('BROWSER_PAGES_DIR');
-    $out = is_string($env) && $env !== '' ? $env : __DIR__.'/../../build/browser-pages';
+    $out = __DIR__.'/../../build/browser-pages';
     if (! is_dir($out)) {
         mkdir($out, 0777, true);
     }
@@ -68,6 +72,7 @@ it('renders every fixture and tile count to a page', function (): void {
     }
 
     $count = 0;
+    $blocks = [];
 
     // Each fixture on each background at the Wide width, and on white at the Content width
     foreach (glob(__DIR__.'/../Fixtures/*.json') ?: [] as $file) {
@@ -77,33 +82,51 @@ it('renders every fixture and tile count to a page', function (): void {
 
         foreach (['bg-white', 'bg-gray', 'bg-auto'] as $background) {
             $block = renderBlock(['background_color' => $background, 'content_width' => 'wide'] + $saved);
+            $blocks[$name.'--'.$background] = $block;
             file_put_contents($out.'/'.$name.'--'.$background.'.html', browserPage($name.' '.$background, $block, $planted));
             $count++;
         }
 
         $block = renderBlock(['background_color' => 'bg-white', 'content_width' => 'content'] + $saved);
+        $blocks[$name.'--content'] = $block;
         file_put_contents($out.'/'.$name.'--content.html', browserPage($name.' content', $block, $planted));
         $count++;
     }
 
-    // One page per tile count, 2 to 8, whose rows the check reads
-    for ($tiles = 2; $tiles <= 8; $tiles++) {
-        $block = renderBlock([
-            'block_heading' => $tiles.' tiles',
-            'tiles' => array_map(static fn (int $i): array => ['value' => '$'.$i.'.5 million', 'label' => 'in research funding'], range(1, $tiles)),
-            'source_text' => 'UAMS',
-            'as_of' => '2026-12-11',
-            'background_color' => 'bg-white',
-            'content_width' => 'wide',
-        ]);
-        file_put_contents($out.'/tiles-'.$tiles.'.html', browserPage($tiles.' tiles', $block));
-        $count++;
+    // The basic block with the link under the numbers, so the page builder's button is checked too
+    $block = renderBlock([
+        'background_color' => 'bg-gray',
+        'content_width' => 'wide',
+        'more_query' => true,
+        'more_heading' => 'See every program',
+        'more_button_text' => 'All programs',
+        'more_button_url' => 'https://www.uams.edu/programs/',
+    ] + loadFixture('basic'));
+    $blocks['more-link'] = $block;
+    file_put_contents($out.'/more-link--bg-gray.html', browserPage('more link', $block));
+    $count++;
+
+    // One page per tile count, 2 to 8, at each width, whose rows the check reads
+    foreach (['wide', 'content'] as $width) {
+        for ($tiles = 2; $tiles <= 8; $tiles++) {
+            $block = renderBlock([
+                'block_heading' => $tiles.' tiles',
+                'tiles' => array_map(static fn (int $i): array => ['value' => '$'.$i.'.5 million', 'label' => 'in research funding'], range(1, $tiles)),
+                'source_text' => 'UAMS',
+                'as_of' => '2026-12-11',
+                'background_color' => 'bg-white',
+                'content_width' => $width,
+            ]);
+            $blocks['tiles-'.$tiles.'--'.$width] = $block;
+            file_put_contents($out.'/tiles-'.$tiles.'--'.$width.'.html', browserPage($tiles.' tiles '.$width, $block));
+            $count++;
+        }
     }
 
-    // Expect every page written, each holding a rendered block
+    // Expect every page written, each block rendered as the page builder's section
     $pages = glob($out.'/*.html') ?: [];
-    $empty = array_filter($pages, static fn (string $page): bool => ! str_contains((string) file_get_contents($page), 'uamsweb-infographic'));
+    $empty = array_keys(array_filter($blocks, static fn (string $block): bool => ! str_contains($block, 'class="uams-module')));
     expect($pages)->toHaveCount($count)
         ->and($count)->toBeGreaterThan(7)
-        ->and(array_values(array_map(basename(...), $empty)))->toBe([]);
+        ->and($empty)->toBe([]);
 });

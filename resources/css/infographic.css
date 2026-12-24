@@ -67,7 +67,8 @@
 	border: 0;
 }
 
-.uamsweb-infographic a {
+/* Links in the text only: the link under the numbers is the page builder's button, styled by the theme. */
+.uamsweb-infographic .uamsweb-infographic__body a {
 	color: var(--uamsweb-infographic-cardinal);
 	text-decoration: underline;
 	overflow-wrap: anywhere;
@@ -92,7 +93,8 @@
  * Tiles: the class ending in 1 to 4 is the length of the first row, from the
  * Renderer: 2, 3 or 4 on one row, then 3+2, 3+3, 4+3 and 4+4, with a shorter
  * last row centered. A block with no room for that many tiles at 12rem each
- * has two to a row, then one.
+ * has two to a row, then one; at the Content width (630px, about 37rem of
+ * column) that is two to a row for any count above one.
  */
 
 .uamsweb-infographic .uamsweb-infographic__tiles {

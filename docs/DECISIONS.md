@@ -92,7 +92,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Decision.** `resources/css/infographic.css` sets the Cardinal (`#9D2235`), text (`#212121`), secondary text (`#5D5B5C`) and rule (`#C3C1C2`) colors itself, as custom properties on `.uamsweb-infographic` that a host can override. It sets no background: the page builder's `uamsweb_block` partial puts the block's `bg-white`, `bg-gray` or `bg-auto` class on the section, and the host theme colors it, Auto included.
 
-**Why.** The values are the UAMS 2020 theme's and the WordPress Infographic block's, so the block matches both, and each clears 4.5:1 on white and on the theme gray `#FAF8F9`. A stylesheet that read them from the host's SCSS would need the host's build, which #10 rejected. Leaving the background to the page builder's class keeps Auto alternating with the blocks around it exactly as every other page builder block does.
+**Why.** The values are the UAMS 2020 theme's and the WordPress Infographic block's, so the block matches both, and each text color clears 4.5:1 on white and on the theme gray `#FAF8F9` (the rule color is a border, not text). A stylesheet that read them from the host's SCSS would need the host's build, which #10 rejected. Leaving the background to the page builder's class keeps Auto alternating with the blocks around it exactly as every other page builder block does.
 
 **Rejected.** Reading the colors from the host theme's variables: the add-on could not build or check its stylesheet alone. Setting the background in the stylesheet: Auto would stop alternating with the neighboring blocks.
 
