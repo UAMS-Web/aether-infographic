@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Translation\PotentiallyTranslatedString;
 use UAMSWeb\Aether\Infographic\Model\Warning;
 use UAMSWeb\Aether\Infographic\Normalizer;
@@ -66,7 +67,7 @@ final class SourcesAndDates implements DataAwareRule, ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         // The block is what holds the Source field: the data itself when the fieldset is validated alone
-        $block = Arr::wrap(str_contains($attribute, '.') ? Arr::get($this->data, substr($attribute, 0, (int) strrpos($attribute, '.'))) : $this->data);
+        $block = Arr::wrap(str_contains($attribute, '.') ? Arr::get($this->data, Str::beforeLast($attribute, '.')) : $this->data);
 
         // Check the block as it would render, within the configured limits, naming it by its heading as rendered
         $result = Normalizer::fromBlock($block);
