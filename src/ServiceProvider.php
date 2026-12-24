@@ -40,7 +40,22 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * Register the Infographic block with the page builder, with the configured limits written into its fieldset, and the views that render it.
+     * The block's front-end stylesheet, plain CSS with no build step.
+     */
+    public const string STYLESHEET_SOURCE = __DIR__.'/../resources/css/infographic.css';
+
+    /**
+     * Where `vendor:publish` copies the stylesheet, relative to the host's public directory, which its layout links.
+     */
+    public const string STYLESHEET_PATH = 'vendor/aether-infographic/css/infographic.css';
+
+    /**
+     * The tag the stylesheet is published under: the add-on's slug, which Statamic publishes after `statamic:install`.
+     */
+    public const string PUBLISH_TAG = 'aether-infographic';
+
+    /**
+     * Register the Infographic block with the page builder, with the configured limits written into its fieldset, the views that render it, and its stylesheet for publishing.
      *
      * The view's tag is loaded from `src/Tags` by Statamic.
      */
@@ -55,5 +70,8 @@ class ServiceProvider extends AddonServiceProvider
         // Cap the tiles, charts and rows, and offer the heading levels, as the host configures them
         $fieldset = Fieldset::findOrFail(BlockFieldset::FIELDSET);
         $fieldset->setContents(BlockFieldset::withLimits($fieldset->contents(), Limits::fromConfig()));
+
+        // Publish the front-end stylesheet with the add-on's other public files
+        $this->publishes([self::STYLESHEET_SOURCE => public_path(self::STYLESHEET_PATH)], self::PUBLISH_TAG);
     }
 }

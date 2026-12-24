@@ -11,3 +11,6 @@ node_modules/
 
 # JUnit reports written for the band checks
 /junit-*.xml
+
+# Pages rendered for the browser check
+/build/

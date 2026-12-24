@@ -87,3 +87,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Open.** Whether the link is emitted only on pages that render the block, and whether that is one shared tag in `aether-shared` for every add-on with published assets, is being measured in the flowchart add-on; this add-on adopts its result and builds neither. Until then the host layout lists the stylesheet, as `UAMS-Web/aether-page-builder#174` decided for block assets. The source of the Cardinal and gray color values, and how the Auto background class is read from the page builder, are recorded here by the styling work (`#11`).
 
 **Companion.** `UAMS-Web/aether-infographic#10`.
+
+## 2026-12-24: The stylesheet's colors are fixed brand values, and the background is the page builder's (#11)
+
+**Decision.** `resources/css/infographic.css` sets the Cardinal (`#9D2235`), text (`#212121`), secondary text (`#5D5B5C`) and rule (`#C3C1C2`) colors itself, as custom properties on `.uamsweb-infographic` that a host can override. It sets no background: the page builder's `uamsweb_block` partial puts the block's `bg-white`, `bg-gray` or `bg-auto` class on the section, and the host theme colors it, Auto included.
+
+**Why.** The values are the UAMS 2020 theme's and the WordPress Infographic block's, so the block matches both, and each text color clears 4.5:1 on white and on the theme gray `#FAF8F9` (the rule color is a border, not text). A stylesheet that read them from the host's SCSS would need the host's build, which #10 rejected. Leaving the background to the page builder's class keeps Auto alternating with the blocks around it exactly as every other page builder block does.
+
+**Rejected.** Reading the colors from the host theme's variables: the add-on could not build or check its stylesheet alone. Setting the background in the stylesheet: Auto would stop alternating with the neighboring blocks.
+
+**Companion.** `UAMS-Web/aether-infographic#11`.

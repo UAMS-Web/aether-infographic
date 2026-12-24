@@ -38,6 +38,16 @@ The block renders through `page_builder/_uamsweb_block_infographic.antlers.html`
 
 The add-on's `{{ uamsweb_infographic }}` tag checks the block's saved values and works out what the view prints: the formatted numbers, bar widths, row order, AP-style dates and source lines. The view adds the markup and prints the link under the numbers from the block as saved. A block with no heading prints nothing.
 
+### The block's stylesheet
+
+The block's styles are one plain CSS file, `resources/css/infographic.css`, with no build step. `php artisan vendor:publish --tag=aether-infographic` copies it to `public/vendor/aether-infographic/css/infographic.css`, and `statamic:install` does the same after a `composer update`. The site's layout links it:
+
+```html
+<link rel="stylesheet" href="/vendor/aether-infographic/css/infographic.css">
+```
+
+Every rule is scoped under `.uamsweb-infographic`. The colors are custom properties on that class (`--uamsweb-infographic-cardinal`, `--uamsweb-infographic-text`, `--uamsweb-infographic-muted`, `--uamsweb-infographic-rule`), so a site can override one there. The stylesheet sets no background: the block's Background field is a page builder class (`bg-white`, `bg-gray`, `bg-auto`) the site's theme colors, Auto included. The fonts and the spacing between blocks come from the theme too.
+
 ### Links in the intro and tile details
 
 The intro and each tile's detail keep links, bold and italic; any other markup is removed. A link to an entry or an asset, made with the link picker, points at that entry's or asset's address when the page renders. A link whose entry or asset has since been deleted, or has no web address (an entry in a collection without a route, or an asset in a private container), is shown as its text alone, and the add-on logs a warning naming the link and the block's heading, once per request. Other links are kept only when they start with `http://`, `https://`, `mailto:` or `#`, or are a path on the same site starting with a single `/`.
