@@ -100,7 +100,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 ## 2026-12-24: Numbers, dates and bar widths are worked out in pure classes (#5)
 
-**Decision.** `NumberFormat`, `ApDate` and `BarScale` format the numbers, write the AP-style dates and scale the bars; `Normalizer` and `Renderer` turn the block's saved values into what the view prints. None of them calls a Statamic or Laravel class or helper, which `tests/Unit/ArchitectureTest.php` enforces, and the Antlers view only escapes and prints.
+**Decision.** `NumberFormat`, `ApDate` and `BarScale` format the numbers, write the AP-style dates and scale the bars; `Normalizer` and `Renderer` turn the block's saved values into what the view prints. None of them refers directly to a Statamic or Laravel class or helper, which `tests/Unit/ArchitectureTest.php` enforces; `Normalizer` reads the configured limits through `Limits` only when its caller passes none. The Antlers view adds the markup, the default column headers and the link under the numbers.
 
 **Why.** The numbers must read the same way on every page, so each rule lives in one place that a unit test can reach without booting Statamic. The rules are the WordPress Infographic block's (`UAMS-Web/uamswp-infographic`), ported with its test cases, so the two blocks write a number the same way. The save rule (#8) reads the same normalizer, so what it accepts is what the page shows.
 

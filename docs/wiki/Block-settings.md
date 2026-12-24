@@ -100,7 +100,7 @@ The heading, the background and the link fields come from the page builder's com
 
 ### What the block does with a value it cannot use
 
-The block shows what it can and leaves the rest out of the page; only the cases under [Sources and dates on save](#sources-and-dates-on-save) stop the save. Nothing left out is shown to visitors, and the Control Panel does not list it.
+The block shows what it can and leaves the rest out of the page. Apart from the required fields, which the Control Panel asks for before it saves, only the cases under [Sources and dates on save](#sources-and-dates-on-save) stop the save, so the rows below for a missing heading, tile value or label, chart title or row label are reached only by content saved another way, such as an import. Nothing left out is shown to visitors, and the Control Panel does not list it.
 
 | Saved | What the page shows |
 | --- | --- |
@@ -111,7 +111,7 @@ The block shows what it can and leaves the rest out of the page; only the cases 
 | A row with no **Label**, or a **Value** that is not a number of 0 or more | Not that row. |
 | More rows than `limits.rows` | The first `limits.rows` rows. |
 | A chart left with fewer than 2 rows | Not that chart. |
-| A **Source Link** that does not start with `http://` or `https://`, or a link with no **Source** name | The source line without the link. |
+| A **Source Link** that is not an `http://` or `https://` web address, or a link with no **Source** name | The source line without the link. |
 | An **As Of** date that is not `YYYY-MM-DD` or `YYYY-MM`, where nothing shows it | Nothing: the save is not stopped for a date the source line does not use. |
 | A **Heading Level** outside the configured range | The lowest configured level. |
 | No **Heading** | Nothing at all: a block with no heading prints nothing. |

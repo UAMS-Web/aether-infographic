@@ -28,7 +28,7 @@ Chart values are formatted for you from the number you enter in a row's **Value*
 - Numbers and percentages show at most two decimal places, with no trailing zeros.
 - A value under 0.01 shows its first two digits instead, so it does not read as zero: 0.004, or 0.0046 for 0.00456.
 - A percent sign follows the number with no space.
-- A dollar sign leads a dollar amount. Cents always show two places, and a whole amount shows none.
+- A dollar sign leads a dollar amount. Cents show two places, a whole amount shows none, and an amount under one cent keeps its first digits ($0.004).
 
 The As Of date is written the AP way:
 

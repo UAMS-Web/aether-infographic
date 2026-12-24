@@ -35,7 +35,7 @@ The As Of date of "<tile or chart>" in "<heading>" is not a date. Use YYYY-MM-DD
 "<heading>" has one tile. Add a second tile or remove it.
 ```
 
-A block with no heading is named "an Infographic block with no heading" instead. A tile is named by its label and a chart by its title.
+A block with no heading is named "an Infographic block with no heading" instead, capitalized at the start of the one-tile message. A tile is named by its label and a chart by its title.
 
 **Cause:** every number must have a source and the date it was true, its own or the block's, and tiles are made to sit side by side, so the block refuses the save until the source and date are set and there is not just one tile. [Block settings](Block-settings.md#sources-and-dates-on-save) lists each case.
 
@@ -45,7 +45,7 @@ A block with no heading is named "an Infographic block with no heading" instead.
 
 The entry saved, but a tile, a chart or a chart row does not appear on the page.
 
-**Cause:** the block leaves out what it cannot show: a tile with no value or no label, a chart with no title or fewer than 2 usable rows, a row with no label or a value that is not a number of 0 or more (`12%` and `about 40` are not numbers), and anything past the configured limits (8 tiles, 3 charts and 12 rows by default).
+**Cause:** the block leaves out what it cannot show. From the Control Panel, that is a row whose value is not a number of 0 or more (`12%` and `about 40` are not numbers), a chart left with fewer than 2 usable rows, and anything past the configured limits (8 tiles, 3 charts and 12 rows by default). Content saved another way, such as an import, can also leave out a tile with no value or no label, a chart with no title, or a row with no label.
 
 **Fix:** fill in the missing field, or type the row's number in **Value** and its wording in **Show Instead**. [Block settings](Block-settings.md#what-the-block-does-with-a-value-it-cannot-use) lists each case.
 
@@ -53,9 +53,9 @@ The entry saved, but a tile, a chart or a chart row does not appear on the page.
 
 The block is in the page builder, but nothing of it appears on the page.
 
-**Cause:** the block has no **Heading**. A block with no heading prints nothing. A block that is switched off in the page builder is not shown either.
+**Cause:** the block has no **Heading**, which only content saved without the Control Panel can have: the Control Panel asks for a heading before it saves. A block with no heading prints nothing. A block that is switched off in the page builder is not shown either.
 
-**Fix:** type a heading. To keep it off the screen, turn on **Hide the heading visually?**; screen readers still read it.
+**Fix:** open the entry, type a heading and save, or switch the block on. To keep it off the screen, turn on **Hide the heading visually?**; screen readers still read it.
 
 ## A tile number has no comma
 
@@ -78,7 +78,7 @@ The block's tiles run down the page as a plain list and its bars do not show.
 A link made with the link picker shows as its text alone, and the log holds:
 
 ```text
-local.WARNING: An Infographic block links to an entry or asset that no longer exists or has no web address; the link is shown as plain text. {"reference":"entry::<id>","block_heading":"<heading>"}
+local.WARNING: An Infographic block links to an entry or asset that no longer exists or has no web address; the link is shown as plain text. {"reference":"statamic://entry::<id>","block_heading":"<heading>"}
 ```
 
 **Cause:** the entry or asset the link points at was deleted, or has no web address: an entry in a collection without a route, or an asset in a private container. The warning is logged once per request for each link and block heading.

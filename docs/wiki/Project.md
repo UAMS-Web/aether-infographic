@@ -9,7 +9,7 @@ Where the add-on is developed, why it is the way it is, and how to report a prob
 
 ## Editing these pages
 
-The pages live in `docs/wiki/` and are published to this wiki by the **Publish wiki** workflow (`.github/workflows/publish-wiki.yml`) each time a release is published, and by hand from the repository's Actions tab. Before it publishes, it checks that the footer names the release and that no page still holds template text; a failed check leaves the wiki as it was. Each run replaces the whole wiki with the folder, so a page edited in the browser is overwritten by the next run.
+The pages live in `docs/wiki/` and are published to this wiki by the **Publish wiki** workflow (`.github/workflows/publish-wiki.yml`) each time a release is published, and by hand from the repository's Actions tab. Before it publishes, it checks that the footer is not behind the release and that no page still holds template text; a failed check leaves the wiki as it was. Each run replaces the whole wiki with the folder, so a page edited in the browser is overwritten by the next run.
 
 - Keep the folder flat: page names are unique across the wiki, and pages in a subfolder are not rewritten.
 - Link between pages with relative links that carry the extension (`[Troubleshooting](Troubleshooting.md)`); the publish turns them into wiki links.
