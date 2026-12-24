@@ -32,6 +32,8 @@ final readonly class Warning
 
     public const string CHART_TOO_FEW_ROWS = 'chart_too_few_rows';
 
+    public const string LINK_ALONE = 'link_alone';
+
     public const string URL_INVALID = 'url_invalid';
 
     public const string DATE_INVALID = 'date_invalid';

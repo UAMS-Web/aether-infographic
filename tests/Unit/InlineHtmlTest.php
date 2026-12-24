@@ -24,7 +24,7 @@ it('keeps root-relative, fragment and mailto links', function (): void {
 
 it('unwraps a link whose target is not allowed, keeping its text', function (string $href): void {
     expect(InlineHtml::clean('<a href="'.$href.'">text</a>'))->toBe('text');
-})->with(['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', '//evil.example/', '/\\evil.example/', 'https://uams.edu\\@evil.example/', 'java script:alert(1)', '']);
+})->with(['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', '//evil.example/', '/\\evil.example/', 'https://uams.edu\\@evil.example/', 'java script:alert(1)', 'javascript&colon;alert(1)', 'java&Tab;script:alert(1)', 'javascript&#58;alert(1)', '']);
 
 it('removes every attribute but a link target', function (): void {
     expect(InlineHtml::clean('<a href="https://x.example/" onclick="alert(1)" style="color:red">x</a> <em onmouseover="alert(2)">y</em>'))
@@ -104,3 +104,7 @@ it('reads a link target in double, single or no quotes, decoded and escaped once
     'no href' => ['<a name="top">', 'x'],
     'a data-href only' => ['<a data-href="/about/">', 'x'],
 ]);
+
+it('keeps the text around a byte that is not valid UTF-8', function (): void {
+    expect(InlineHtml::clean("A <em>b</em> c\xff d"))->toBe("A <em>b</em> c\xEF\xBF\xBD d");
+});

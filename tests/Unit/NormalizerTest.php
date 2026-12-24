@@ -185,7 +185,7 @@ it('strips tags from plain-text fields and keeps inline tags in the intro and de
 });
 
 it('keeps an http or https source link and drops any other', function (string $url, string $expected): void {
-    expect(normalize(['source_url' => $url])['infographic']->source->url)->toBe($expected);
+    expect(normalize(['source_text' => 'S', 'source_url' => $url])['infographic']->source->url)->toBe($expected);
 })->with([
     ['https://www.uams.edu/registrar/', 'https://www.uams.edu/registrar/'],
     ['http://www.uams.edu/', 'http://www.uams.edu/'],
@@ -316,5 +316,52 @@ it('applies the limits it is given rather than the defaults', function (): void 
         ->and($result['infographic']->charts[0]->rows)->toHaveCount(2)
         ->and($result['infographic']->headingLevel)->toBe(6)
         ->and(Normalizer::fromBlock(['heading_level' => 2], new Limits(minHeadingLevel: 3, maxHeadingLevel: 6))['infographic']->headingLevel)->toBe(3)
-        ->and(array_map(static fn (Warning $warning): array => $warning->args, $result['warnings']))->toContain(['T3', 2], ['C1', 'R3', 2], ['C2', 1]);
+        ->and(array_map(static fn (Warning $warning): array => [$warning->code, ...$warning->args], $result['warnings']))->toBe([
+            ['too_many_tiles', 'T3', 2], ['too_many_rows', 'C1', 'R3', 2], ['too_many_charts', 'C2', 1],
+            ['source_missing'], ['date_missing'], ['heading_missing'],
+        ]);
+});
+
+it('checks no further an item beyond a limit, so its only warning is the limit', function (): void {
+    $tiles = array_map(static fn (int $i): array => ['value' => (string) $i, 'label' => 'T'.$i], range(1, 8));
+    $tiles[] = ['value' => '9', 'label' => 'T9', 'source_text' => 'X', 'source_url' => 'javascript:x', 'as_of' => 'soon'];
+    $rows = [['label' => 'a', 'value' => 1], ['label' => 'b', 'value' => 2], ['label' => '', 'value' => 3]];
+    $charts = array_map(static fn (int $i): array => ['title' => 'C'.$i, 'rows' => $rows, 'as_of' => 'soon'], range(1, 4));
+    $result = normalize(['block_heading' => 'H', 'source_text' => 'S', 'as_of' => '2026-12', 'tiles' => $tiles, 'charts' => $charts]);
+
+    expect(array_map(static fn (Warning $warning): array => [$warning->code, ...$warning->args], $result['warnings']))->toBe([
+        ['too_many_tiles', 'T9', 8],
+        ['row_no_label', 'C1', 3], ['item_date_invalid', 'C1'],
+        ['row_no_label', 'C2', 3], ['item_date_invalid', 'C2'],
+        ['row_no_label', 'C3', 3], ['item_date_invalid', 'C3'],
+        ['too_many_charts', 'C4', 3],
+    ]);
+});
+
+it('drops a chart beyond the limit that has too few rows as too short, not as one too many', function (): void {
+    $two = [['label' => 'a', 'value' => 1], ['label' => 'b', 'value' => 2]];
+    $charts = [['title' => 'C1', 'rows' => $two], ['title' => 'C2', 'rows' => [['label' => 'a', 'value' => 1]]]];
+    $result = Normalizer::fromBlock(['charts' => $charts], new Limits(charts: 1));
+
+    expect(warningCodes($result))->toContain('chart_too_few_rows')
+        ->and(warningCodes($result))->not->toContain('too_many_charts');
+});
+
+it("drops the block's link when the block names no source, as it does an item's", function (): void {
+    $result = normalize(['block_heading' => 'H', 'source_url' => 'https://www.uams.edu/', 'as_of' => '2026-12', 'tiles' => [['value' => '1', 'label' => 'a', 'as_of' => '2026-06']]]);
+
+    expect($result['infographic']->source)->toEqual(new Source('', '', '2026-12'))
+        ->and(warningCodes($result))->toContain('link_alone');
+});
+
+it('refuses a link with markup in it rather than stripping the markup out', function (string $field): void {
+    $data = ['source_text' => 'S', 'source_url' => 'https://x.example/a<b>c</b>', 'tiles' => [['value' => '1', 'label' => 'a', 'source_text' => 'T', 'source_url' => 'https://x.example/a<b>c</b>']]];
+    $result = normalize($data);
+
+    expect([$result['infographic']->source->url, $result['infographic']->tiles[0]->source?->url])->toBe(['', ''])
+        ->and(warningCodes($result))->toContain($field);
+})->with(['url_invalid', 'item_url_invalid']);
+
+it('reads a heading level with a line break after it as no level', function (): void {
+    expect(normalize(['heading_level' => "3\n"])['infographic']->headingLevel)->toBe(2);
 });

@@ -17,7 +17,9 @@ use UAMSWeb\Aether\Infographic\Model\Warning;
  * The data is free text typed by editors, so any field can be missing, of the
  * wrong type or hostile. Items are checked first and the limits applied to
  * what is left, so an invalid tile does not use up one of the places. Each
- * dropped item adds one warning; nothing dropped reaches the model. No
+ * dropped item adds one warning, and an item beyond a limit is not checked
+ * further, so no warning asks for a fix to something never shown. Nothing
+ * dropped reaches the model. No
  * framework call is made here: the limits arrive as a Limits, read from
  * config only when the caller passes none.
  *
@@ -99,6 +101,12 @@ final class Normalizer
                 continue;
             }
 
+            if (count($tiles) >= $limits->tiles) {
+                $warnings[] = new Warning(Warning::TOO_MANY_TILES, [$label, $limits->tiles]);
+
+                continue;
+            }
+
             $tiles[] = new Tile($number, $label, InlineHtml::clean(self::raw($item['detail'] ?? null)), self::itemSource($item, $label, $warnings));
         }
 
@@ -106,11 +114,7 @@ final class Normalizer
             $warnings[] = new Warning(Warning::ONE_TILE, [self::MIN_TILES]);
         }
 
-        foreach (array_slice($tiles, $limits->tiles) as $dropped) {
-            $warnings[] = new Warning(Warning::TOO_MANY_TILES, [$dropped->label, $limits->tiles]);
-        }
-
-        return array_slice($tiles, 0, $limits->tiles);
+        return $tiles;
     }
 
     /**
@@ -134,10 +138,23 @@ final class Normalizer
                 continue;
             }
 
-            $rows = self::rows($item['rows'] ?? null, $title, $limits, $warnings);
+            // A chart beyond the limit is checked only for whether it would have been shown, and its rows' warnings are not kept.
+            $full = count($charts) >= $limits->charts;
+            $rowWarnings = [];
+            $rows = self::rows($item['rows'] ?? null, $title, $limits, $rowWarnings);
+
+            if (! $full) {
+                array_push($warnings, ...$rowWarnings);
+            }
 
             if (count($rows) < self::MIN_ROWS) {
                 $warnings[] = new Warning(Warning::CHART_TOO_FEW_ROWS, [$title, self::MIN_ROWS]);
+
+                continue;
+            }
+
+            if ($full) {
+                $warnings[] = new Warning(Warning::TOO_MANY_CHARTS, [$title, $limits->charts]);
 
                 continue;
             }
@@ -153,11 +170,7 @@ final class Normalizer
             );
         }
 
-        foreach (array_slice($charts, $limits->charts) as $dropped) {
-            $warnings[] = new Warning(Warning::TOO_MANY_CHARTS, [$dropped->title, $limits->charts]);
-        }
-
-        return array_slice($charts, 0, $limits->charts);
+        return $charts;
     }
 
     /**
@@ -189,14 +202,16 @@ final class Normalizer
                 continue;
             }
 
+            if (count($rows) >= $limits->rows) {
+                $warnings[] = new Warning(Warning::TOO_MANY_ROWS, [$title, $label, $limits->rows]);
+
+                continue;
+            }
+
             $rows[] = new Row($label, $number, self::text($item['display'] ?? null));
         }
 
-        foreach (array_slice($rows, $limits->rows) as $dropped) {
-            $warnings[] = new Warning(Warning::TOO_MANY_ROWS, [$title, $dropped->label, $limits->rows]);
-        }
-
-        return array_slice($rows, 0, $limits->rows);
+        return $rows;
     }
 
     /**
@@ -213,7 +228,7 @@ final class Normalizer
     private static function itemSource(array $item, string $name, array &$warnings): ?Source
     {
         $text = self::text($item['source_text'] ?? null);
-        $url = self::text($item['source_url'] ?? null);
+        $url = self::url($item['source_url'] ?? null);
         $rawDate = self::text($item['as_of'] ?? null);
         $date = ApDate::normalize($rawDate) ?? '';
 
@@ -235,7 +250,7 @@ final class Normalizer
     }
 
     /**
-     * The block's source line. A link that is not http or https, and a date that does not parse, are dropped.
+     * The block's source line. A link with no name, a link that is not http or https, and a date that does not parse, are dropped.
      *
      * Each part is asked for only while something uses it: an item with its own
      * source uses neither, an item with only its own date uses the name, and a
@@ -249,7 +264,7 @@ final class Normalizer
     private static function source(array $data, array $items, array &$warnings): Source
     {
         $text = self::text($data['source_text'] ?? null);
-        $url = self::text($data['source_url'] ?? null);
+        $url = self::url($data['source_url'] ?? null);
         $rawDate = self::text($data['as_of'] ?? null);
         $date = ApDate::normalize($rawDate) ?? '';
         $dateUsed = $items === [];
@@ -260,7 +275,10 @@ final class Normalizer
             $nameUsed = $nameUsed || ! $item->source instanceof Source || $item->source->text === '';
         }
 
-        if ($url !== '' && ! self::isWebUrl($url)) {
+        if ($text === '' && $url !== '') {
+            $warnings[] = new Warning(Warning::LINK_ALONE);
+            $url = '';
+        } elseif ($url !== '' && ! self::isWebUrl($url)) {
             $warnings[] = new Warning(Warning::URL_INVALID);
             $url = '';
         }
@@ -291,7 +309,7 @@ final class Normalizer
     {
         $level = match (true) {
             is_int($value) => $value,
-            is_string($value) && preg_match('/^[hH]?(\d)$/', $value, $match) === 1 => (int) $match[1],
+            is_string($value) && preg_match('/^[hH]?(\d)$/D', $value, $match) === 1 => (int) $match[1],
             default => null,
         };
 
@@ -334,6 +352,19 @@ final class Normalizer
     {
         // preg_replace() returns null for text that is not valid UTF-8, which is then dropped.
         return trim(preg_replace('/\s+/u', ' ', strip_tags(self::raw($value))) ?? '');
+    }
+
+    /**
+     * A link field: a string with surrounding whitespace trimmed, else ''.
+     *
+     * Tags are not stripped, so a link with markup in it fails the web-address check rather than being changed silently.
+     *
+     * @param  mixed  $value  The field.
+     * @return string The link as typed.
+     */
+    private static function url(mixed $value): string
+    {
+        return is_string($value) ? trim($value) : '';
     }
 
     /**

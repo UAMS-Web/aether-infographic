@@ -63,7 +63,8 @@ final class InlineHtml
      */
     private static function text(string $text): string
     {
-        return htmlspecialchars(html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        // A byte that is not valid UTF-8 becomes U+FFFD, so the rest of the run is kept rather than dropped with it.
+        return htmlspecialchars(html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES | ENT_HTML5 | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     /**
