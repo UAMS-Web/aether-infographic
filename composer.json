@@ -1,6 +1,7 @@
 {
     "name": "uams-web/aether-infographic",
     "description": "An Infographic page builder block for Statamic: stat tiles and bar charts rendered as live text, each number with a source and an as-of date.",
+    "license": "MIT",
     "keywords": [
         "statamic",
         "statamic-addon",
