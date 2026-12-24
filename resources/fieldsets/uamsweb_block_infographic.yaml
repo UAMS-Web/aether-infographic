@@ -273,6 +273,8 @@ fields:
       instructions: 'Who the numbers come from, shown as "Source: name". Required, unless every tile and chart has its own.'
       replicator_preview: false
       localizable: false
+      validate:
+        - 'new UAMSWeb\Aether\Infographic\Rules\SourcesAndDates'
   -
     handle: source_url
     field:
