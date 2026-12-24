@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Infographic\Tags;
 
 use Illuminate\Support\Facades\Log;
+use Spatie\Blink\Blink as SpatieBlink;
 use Statamic\Facades\Blink;
 use Statamic\Facades\Data;
 use Statamic\Fields\Value;
@@ -79,7 +80,7 @@ final class InfographicBlock extends Tags
      * @param  string  $heading  The block's heading.
      * @return string|null The button text and its extra words, or the button text and the heading; null with no button text.
      */
-    private static function moreLabel(array $data, string $heading): ?string
+    public static function moreLabel(array $data, string $heading): ?string
     {
         $text = is_string($data['more_button_text'] ?? null) ? trim($data['more_button_text']) : '';
         $words = is_string($data['more_button_link_description'] ?? null) ? trim($data['more_button_link_description']) : '';
@@ -130,22 +131,25 @@ final class InfographicBlock extends Tags
             $item = Data::find($match[2]);
             $url = is_object($item) && method_exists($item, 'url') ? $item->url() : null;
 
-            if (! is_string($url)) {
-                $reference = 'statamic://'.$match[2];
-                Blink::once('uamsweb-infographic-link-miss:'.$reference.'|'.$heading, static function () use ($reference, $heading): bool {
-                    Log::warning('An Infographic block links to an entry or asset that no longer exists or has no web address; the link is shown as plain text.', [
-                        'reference' => $reference,
-                        'block_heading' => $heading,
-                    ]);
-
-                    return true;
-                });
-                $url = '';
-            } else {
-                $url .= $match[3];
+            if (is_string($url)) {
+                return $match[1].$url.$match[3].$match[4];
             }
 
-            return $match[1].$url.$match[4];
+            // Log each missing link once per request, in a store of the tag's own
+            $reference = 'statamic://'.$match[2];
+            $key = json_encode([$reference, $heading], JSON_THROW_ON_ERROR);
+            /** @var SpatieBlink $misses Statamic's `store()` returns Spatie's store, untyped. */
+            $misses = Blink::store(self::class);
+            if (! $misses->has($key)) {
+                $misses->put($key);
+                Log::warning('An Infographic block links to an entry or asset that no longer exists or has no web address; the link is shown as plain text.', [
+                    'reference' => $reference,
+                    'block_heading' => $heading,
+                ]);
+            }
+
+            // An empty address, which the inline cleaner removes, keeping the link's text
+            return $match[1].$match[4];
         }, $html);
     }
 }
