@@ -21,7 +21,7 @@
 .uamsweb-infographic {
 	--uamsweb-infographic-cardinal: #9d2235;
 	--uamsweb-infographic-text: #212121;
-	--uamsweb-infographic-muted: #5d5b5c;
+	--uamsweb-infographic-muted: #a8a8a8;
 	--uamsweb-infographic-rule: #c3c1c2;
 
 	color: var(--uamsweb-infographic-text);
