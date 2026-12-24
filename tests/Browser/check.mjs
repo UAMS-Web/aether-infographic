@@ -8,6 +8,10 @@
 // low-contrast fixture must report a color-contrast violation: that shows the
 // check can fail.
 //
+// PLANTED is the exception list: the fixtures whose pages must report a
+// color-contrast violation instead of none. Taking `low-contrast` out of it
+// makes the check fail on that fixture's eight pages (UAMS-Web/aether-infographic#12).
+//
 // playwright-core and axe-core are development dependencies: `npm ci` installs
 // them. playwright-core brings no browser: Chrome comes from CHROME_PATH, else
 // the installed Chrome, else a Chromium that `npx playwright install` placed.
@@ -65,15 +69,19 @@ if (!browser) {
 	console.error('No Chrome found: set CHROME_PATH, install Chrome, or run npx playwright install chromium.');
 	process.exit(2);
 }
+console.log(`browser=${browser.version()}`);
 
 const spacing = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
 const overflowOf = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const PLANTED = ['low-contrast'];
+const isPlanted = (file) => PLANTED.some((name) => file.startsWith(`${name}--`));
+
 let failures = 0;
 let planted = 0;
 let forced = 0;
 
 for (const file of pages) {
-	const expectFailure = file.startsWith('low-contrast--');
+	const expectFailure = isPlanted(file);
 	for (const width of widths) {
 		const label = `${file} @${width}`;
 		const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -182,6 +190,6 @@ for (const file of pages) {
 }
 
 await browser.close();
-const lowContrastChecks = pages.filter((f) => f.startsWith('low-contrast--')).length * widths.length;
+const lowContrastChecks = pages.filter(isPlanted).length * widths.length;
 console.log(`checked=${pages.length * widths.length} failures=${failures} planted-reported=${planted}/${lowContrastChecks} forced-colors-pages-with-bars=${forced}`);
 process.exit(failures === 0 && planted === lowContrastChecks && lowContrastChecks > 0 && forced > 0 ? 0 : 1);
