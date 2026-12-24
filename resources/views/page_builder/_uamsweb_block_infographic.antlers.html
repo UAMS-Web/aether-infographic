@@ -3,11 +3,13 @@
 	@desc The Infographic page builder block: stat tiles and bar charts as live text, each number with its source and date.
 	@set page.page_builder.uamsweb_block_infographic
 
-	Prints what the `uamsweb_infographic` tag hands it and computes nothing: the tag
-	runs the add-on's normalizer and renderer over the block's saved values. Antlers
-	does not escape, so every text value is escaped here with `sanitize:true`; only
-	the intro and tile details print as HTML, after the add-on's inline cleaner has
-	kept just its allowed tags. A block with no heading prints nothing.
+	The numbers, bar widths, row order, dates and source lines come from the
+	`uamsweb_infographic` tag, which runs the add-on's normalizer and renderer over
+	the block's saved values; the link under the numbers is read from the block as
+	saved. Antlers does not escape, so every text value is escaped here with
+	`sanitize:true`; only the intro and tile details print as HTML, after the
+	add-on's inline cleaner has kept just its allowed tags. A block with no heading
+	prints nothing.
 #}}
 
 {{ uamsweb_infographic }}
@@ -23,7 +25,7 @@
 			<div class="col-12">
 				<h{{ heading_level }}
 					class="{{ hide_heading ? 'sr-only' : 'module-title' }}"
-					id="{{ block_id }}-title"
+					id="{{ block_id | sanitize:true }}-title"
 				><span class="title">{{ heading | sanitize:true }}</span></h{{ heading_level }}>
 
 				{{ if intro }}
@@ -48,8 +50,8 @@
 
 				{{ charts }}
 					<figure class="uamsweb-infographic__chart">
-						<figcaption class="uamsweb-infographic__chart-title" id="{{ block_id }}-chart-{{ count }}">{{ title | sanitize:true }}</figcaption>
-						<table class="uamsweb-infographic__table" aria-labelledby="{{ block_id }}-chart-{{ count }}">
+						<figcaption class="uamsweb-infographic__chart-title" id="{{ block_id | sanitize:true }}-chart-{{ count }}">{{ title | sanitize:true }}</figcaption>
+						<table class="uamsweb-infographic__table" aria-labelledby="{{ block_id | sanitize:true }}-chart-{{ count }}">
 							<thead class="sr-only">
 								<tr>
 									<th scope="col">{{ if label_heading }}{{ label_heading | sanitize:true }}{{ else }}Item{{ /if }}</th>
@@ -83,7 +85,7 @@
 						{{ partial:page_builder/components/item_button
 							:button_text="more_button_text | sanitize:true"
 							:button_url="more_button_url"
-							:button_link_description="more_label"
+							:button_link_description="more_label | sanitize:true"
 							:button_target="more_button_target"
 							block_item_button_outline="true"
 						}}

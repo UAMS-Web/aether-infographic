@@ -4,55 +4,56 @@ declare(strict_types=1);
 
 use Dom\Element;
 use Dom\HTMLDocument;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Data;
-use Statamic\Facades\Fieldset;
-use Statamic\Fields\Fields;
+use Statamic\Fields\Field;
 use UAMSWeb\Aether\Infographic\BlockFieldset;
 use UAMSWeb\Aether\Infographic\Normalizer;
 use UAMSWeb\Aether\Infographic\Renderer;
 
 /**
- * The Infographic block's view, rendered the way the page builder renders it: from the block's augmented values.
+ * The Infographic block's view, rendered through the host's page builder loop.
  *
  * @command  vendor/bin/pest tests/Integration/BlockViewTest.php
  */
 
 /**
- * The block's markup for saved values, as `partial src="page_builder/{type}"` renders it.
+ * The block's markup for saved values, rendered through the host's page builder loop.
+ *
+ * The page carries its own `heading`, `intro` and `source`, so a block value
+ * that fell back to the page's would show in the markup.
  *
  * @param  array<string, mixed>  $saved  The block's saved values.
  * @return string The markup.
  */
 function renderBlock(array $saved): string
 {
-    // Augment the values through the block's fields, as the page builder's replicator does
-    $fields = Fieldset::findOrFail(BlockFieldset::FIELDSET)->fields()->addValues($saved + ['background_color' => 'bg-auto', 'content_width' => 'wide']);
-    $augmented = $fields instanceof Fields ? $fields->augment() : null;
-    if (! $augmented instanceof Fields) {
-        throw new RuntimeException('The block fields did not augment.');
+    // Augment one block through the page builder field, as an entry's blueprint does
+    $block = ['id' => 'set1', 'type' => BlockFieldset::HANDLE, 'enabled' => true] + $saved + ['background_color' => 'bg-auto', 'content_width' => 'wide'];
+    $field = new Field('page_builder', ['type' => 'aether_page_builder']);
+    $field->setValue([$block]);
+    $field = $field->augment();
+    if (! $field instanceof Field) {
+        throw new RuntimeException('The page builder field did not augment.');
     }
 
-    // Pass each field's value by its handle, with the set id the block's id is made from
-    $values = $augmented->values();
-    if (! $values instanceof Collection) {
-        throw new RuntimeException('The block fields have no values.');
+    $value = $field->value();
+
+    // Write the host's loop once per process, then render it
+    $loop = sys_get_temp_dir().'/uamsweb-infographic-loop-'.getmypid().'.antlers.html';
+    if (! is_file($loop)) {
+        file_put_contents($loop, '{{ page_builder scope="block" }}{{ partial src="page_builder/{type}" }}{{ /page_builder }}');
     }
 
-    $context = ['id' => 'set1'];
-    foreach ($values->all() as $handle => $value) {
-        if (is_string($handle)) {
-            $context[$handle] = $value;
-        }
-    }
-
-    // Find the view as the page builder's `partial src="page_builder/{type}"` does, then render it
-    $finder = View::getFinder();
-
-    return View::file($finder->find('page_builder._uamsweb_block_infographic'), $context)->render();
+    return View::file($loop, [
+        'page_builder' => $value,
+        'heading' => 'Page heading',
+        'intro' => 'Page intro',
+        'source' => 'Page source',
+        'title' => 'Page title',
+    ])->render();
 }
 
 /**
@@ -166,6 +167,48 @@ it('prints the hostile fixture with every planted string as text', function (): 
         ->toBe(array_values(array_filter([$view['tiles'][0]['source']['url'] ?? '', $view['charts'][0]['source']['url'] ?? '', $view['source']['url'] ?? ''], static fn (string $url): bool => $url !== '')));
 });
 
+it('prints characters that mean something in HTML as the editor typed them', function (): void {
+    // Text that passes the normalizer unchanged and reads differently when printed unescaped
+    $typed = 'a < b &amp; &lt;i&gt;';
+    $fixture = loadFixture('item-sources');
+    $tiles = $fixture['tiles'] ?? null;
+    $charts = $fixture['charts'] ?? null;
+    if (! is_array($tiles) || ! is_array($tiles[1] ?? null) || ! is_array($charts) || ! is_array($charts[1] ?? null) || ! is_array($charts[1]['rows'] ?? null) || ! is_array($charts[1]['rows'][0] ?? null)) {
+        throw new RuntimeException('The item-sources fixture lost its second tile or chart.');
+    }
+
+    $tiles[1] = ['value' => 'Value '.$typed, 'label' => 'Label '.$typed, 'source_text' => 'Tile source '.$typed] + $tiles[1];
+    $charts[1]['rows'][0] = ['label' => 'Row '.$typed, 'display' => 'Display '.$typed] + $charts[1]['rows'][0];
+    $charts[1] = ['title' => 'Title '.$typed, 'label_heading' => 'Item '.$typed, 'value_heading' => 'Share '.$typed, 'source_text' => 'Chart source '.$typed] + $charts[1];
+    $document = parsed(renderBlock([
+        'block_heading' => 'Heading '.$typed,
+        'source_text' => 'Block source '.$typed,
+        'tiles' => $tiles,
+        'charts' => $charts,
+        'more_query' => true,
+        'more_heading' => 'More '.$typed,
+        'more_button_text' => 'Button '.$typed,
+        'more_button_url' => 'https://www.uams.edu/',
+        'more_button_target' => false,
+        'more_button_link_description' => 'words '.$typed,
+    ] + $fixture));
+
+    expect(textOf(first($document, '.title')))->toBe('Heading '.$typed)
+        ->and(textOf(first($document, 'li:nth-child(2) .uamsweb-infographic__value')))->toBe('Value '.$typed)
+        ->and(textOf(first($document, 'li:nth-child(2) .uamsweb-infographic__label')))->toBe('Label '.$typed)
+        ->and(textOf(first($document, 'li:nth-child(2) .uamsweb-infographic__item-source')))->toStartWith('Source: Tile source '.$typed.', as of')
+        ->and(textOf(first($document, 'figure:nth-of-type(2) figcaption')))->toBe('Title '.$typed)
+        ->and(textOf(first($document, 'figure:nth-of-type(2) thead th:nth-child(1)')))->toBe('Item '.$typed)
+        ->and(textOf(first($document, 'figure:nth-of-type(2) thead th:nth-child(2)')))->toBe('Share '.$typed)
+        ->and(array_map(textOf(...), select($document, 'figure:nth-of-type(2) tbody th')))->toContain('Row '.$typed)
+        ->and(array_map(textOf(...), select($document, 'figure:nth-of-type(2) .uamsweb-infographic__number')))->toContain('Display '.$typed)
+        ->and(textOf(first($document, 'figure:nth-of-type(2) .uamsweb-infographic__item-source')))->toStartWith('Source: Chart source '.$typed.', as of')
+        ->and(textOf(first($document, '.uamsweb-infographic__source')))->toStartWith('Unless noted, source: Block source '.$typed.', as of')
+        ->and(textOf(first($document, '.more .lead')))->toBe('More '.$typed)
+        ->and(textOf(first($document, '.more a')))->toBe('Button '.$typed)
+        ->and(first($document, '.more a')?->getAttribute('aria-label'))->toBe('Button '.$typed.' words '.$typed);
+});
+
 it('prints the block source line alone when no item has its own', function (): void {
     $document = parsed(renderBlock(loadFixture('basic')));
 
@@ -243,6 +286,19 @@ it('prints the link under the numbers with the extra words read after the button
         ->and($link?->hasAttribute('target'))->toBeFalse();
 });
 
+it('reads the block heading once after the button text when the link has no extra words', function (): void {
+    $link = first(parsed(renderBlock([
+        'more_query' => true,
+        'more_heading' => 'Want the full report?',
+        'more_button_text' => 'Read the report',
+        'more_button_url' => 'https://www.uams.edu/report/',
+        'more_button_target' => false,
+        'more_button_link_description' => '',
+    ] + loadFixture('basic'))), '.more a');
+
+    expect($link?->getAttribute('aria-label'))->toBe('Read the report, Graduate education at a glance');
+});
+
 it('leaves the link out while its toggle is off', function (): void {
     expect(select(parsed(renderBlock(['more_query' => false, 'more_button_text' => 'Read'] + loadFixture('basic'))), '.more'))->toBe([]);
 });
@@ -279,11 +335,34 @@ it('points links to entries and assets in the intro and tile details at their UR
     $fixture['intro'] = 'See <a href="statamic://entry::abc#top">our programs</a> and <a href="statamic://entry::gone">an old page</a>.';
     $document = parsed(renderBlock($fixture));
 
+    // A second render in the same request logs nothing more
+    renderBlock($fixture);
+
     expect(array_map(static fn (Element $link): ?string => $link->getAttribute('href'), select($document, '.uamsweb-infographic__intro a')))->toBe(['/programs#top'])
         ->and(textOf(first($document, '.uamsweb-infographic__intro')))->toBe('See our programs and an old page.')
         ->and(first($document, '.uamsweb-infographic__detail a')?->getAttribute('href'))->toBe('/assets/report.pdf');
 
     $log->shouldHaveReceived('warning')->once()->withArgs(static fn (string $message, array $context): bool => $context === ['reference' => 'statamic://entry::gone', 'block_heading' => 'Graduate education at a glance']);
+});
+
+it('looks for the add-on views after the host views', function (): void {
+    $finder = View::getFinder();
+    if (! $finder instanceof FileViewFinder) {
+        throw new RuntimeException('The view finder does not read directories.');
+    }
+
+    // Each path resolved, so the add-on's relative path compares with the configured ones
+    $paths = array_values(array_map(static fn (string $path): string => (string) realpath($path), $finder->getPaths()));
+    $addon = (string) realpath(__DIR__.'/../../resources/views');
+    $host = array_values(array_filter(array_map(static fn (mixed $path): string => is_string($path) ? (string) realpath($path) : '', (array) config('view.paths'))));
+    $last = -1;
+    foreach ($host as $path) {
+        $last = max($last, (int) array_search($path, $paths, true));
+    }
+
+    expect($host)->not->toBe([])
+        ->and($paths)->toContain($addon, ...$host)
+        ->and(array_search($addon, $paths, true))->toBeGreaterThan($last);
 });
 
 it('lets a view of the same name in the host override the add-on view', function (): void {
