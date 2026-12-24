@@ -104,6 +104,17 @@ function setting(array $contents, string $path, string $key): mixed
     return $settings[$key] ?? null;
 }
 
+it('lists the block as Infographic in the Interactive group', function (): void {
+    expect(BlockFieldset::OPTIONS)->toBe([
+        'display' => 'Infographic',
+        'instructions' => 'Stat tiles and bar charts, each number with its source and date',
+        'icon' => 'chart-monitoring-indicator',
+        'group' => 'interactive',
+    ])
+        ->and(BlockFieldset::HANDLE)->toBe('uamsweb_block_infographic')
+        ->and(BlockFieldset::FIELDSET)->toBe('aether-infographic::uamsweb_block_infographic');
+});
+
 it('leaves the file unchanged at the default limits, so the file and the class agree', function (): void {
     expect(BlockFieldset::withLimits(blockFieldset(), new Limits))->toBe(blockFieldset());
 });
@@ -140,11 +151,11 @@ it('changes nothing but the limited fields', function (): void {
 });
 
 it('loads a fieldset that leaves out a limited field or holds no fields', function (): void {
-    $partial = ['title' => 'T', 'fields' => [['handle' => 'charts', 'field' => ['type' => 'grid', 'fields' => [['handle' => 'title', 'field' => ['type' => 'text']]]]], 'not a field']];
+    $partial = ['title' => 'T', 'fields' => ['not a field', ['handle' => 'charts', 'field' => ['type' => 'grid', 'fields' => [['handle' => 'title', 'field' => ['type' => 'text']]]]]]];
 
     expect(BlockFieldset::withLimits($partial, new Limits))->toBe(['title' => 'T', 'fields' => [
-        ['handle' => 'charts', 'field' => ['type' => 'grid', 'fields' => [['handle' => 'title', 'field' => ['type' => 'text']]], 'max_rows' => 3, 'instructions' => 'Up to 3 charts. Each chart is a table of 2 to 12 rows, with a bar drawn beside each value.']],
         'not a field',
+        ['handle' => 'charts', 'field' => ['type' => 'grid', 'fields' => [['handle' => 'title', 'field' => ['type' => 'text']]], 'max_rows' => 3, 'instructions' => 'Up to 3 charts. Each chart is a table of 2 to 12 rows, with a bar drawn beside each value.']],
     ]])
         ->and(BlockFieldset::withLimits(['title' => 'T'], new Limits))->toBe(['title' => 'T']);
 });
@@ -155,6 +166,7 @@ it('writes the limits into a fieldset saved with sections, as a host override ca
     $sectioned = ['title' => 'T', 'sections' => [
         ['display' => 'Content', 'fields' => array_slice($fields, 0, 6)],
         'not a section',
+        ['display' => 'Empty'],
         ['display' => 'Settings', 'fields' => array_slice($fields, 6)],
     ]];
 
@@ -171,7 +183,8 @@ it('writes the limits into a fieldset saved with sections, as a host override ca
         ->and(setting($content, 'charts.rows', 'max_rows'))->toBe(6)
         ->and(setting($content, 'heading_level', 'default'))->toBe('h3')
         ->and($sections[1])->toBe('not a section')
-        ->and($sections[2])->toBe($sectioned['sections'][2])
+        ->and($sections[2])->toBe(['display' => 'Empty'])
+        ->and($sections[3])->toBe($sectioned['sections'][3])
         ->and($after)->not->toHaveKey('fields');
 });
 
