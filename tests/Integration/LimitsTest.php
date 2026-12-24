@@ -39,6 +39,10 @@ it('falls back to the default for a limit that is missing or outside its range',
     'an empty range' => [['heading_levels' => ['min' => 5, 'max' => 3]], new Limits],
     'one level' => [['heading_levels' => ['min' => 4, 'max' => 4]], new Limits(minHeadingLevel: 4, maxHeadingLevel: 4)],
     'the widest range' => [['heading_levels' => ['min' => 2, 'max' => 6]], new Limits(maxHeadingLevel: 6)],
+    'the lowest levels allowed' => [['heading_levels' => ['min' => 2, 'max' => 2]], new Limits(minHeadingLevel: 2, maxHeadingLevel: 2)],
+    'a narrower range' => [['heading_levels' => ['min' => 3, 'max' => 4]], new Limits(minHeadingLevel: 3, maxHeadingLevel: 4)],
+    'a level as text' => [['heading_levels' => ['min' => '3', 'max' => 5]], new Limits],
+    'one level only' => [['heading_levels' => ['min' => 3]], new Limits],
 ]);
 
 it('applies the configured limits when the Normalizer is given none', function (): void {

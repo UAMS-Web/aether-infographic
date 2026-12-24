@@ -28,7 +28,7 @@ final readonly class Limits
     ) {}
 
     /**
-     * The limits the host configures, each falling back to its default when missing or outside the range the config file states.
+     * The limits the host configures, each count falling back to its default when missing or outside the range the config file states, and the heading levels together.
      *
      * @return self The configured limits.
      */
@@ -40,11 +40,11 @@ final readonly class Limits
         $levels = is_array($config['heading_levels'] ?? null) ? $config['heading_levels'] : [];
         $defaults = new self;
 
-        $min = self::whole($levels['min'] ?? null, 2, 6, $defaults->minHeadingLevel);
-        $max = self::whole($levels['max'] ?? null, 2, 6, $defaults->maxHeadingLevel);
+        $min = $levels['min'] ?? null;
+        $max = $levels['max'] ?? null;
 
-        // An empty range is not usable, so the default range stands.
-        if ($min > $max) {
+        // The two levels are read as one range: unless both are whole numbers with 2 <= min <= max <= 6, the default range stands.
+        if (! is_int($min) || ! is_int($max) || $min < 2 || $min > $max || $max > 6) {
             [$min, $max] = [$defaults->minHeadingLevel, $defaults->maxHeadingLevel];
         }
 

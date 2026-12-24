@@ -327,6 +327,7 @@ it('checks no further an item beyond a limit, so its only warning is the limit',
     $tiles[] = ['value' => '9', 'label' => 'T9', 'source_text' => 'X', 'source_url' => 'javascript:x', 'as_of' => 'soon'];
     $rows = [['label' => 'a', 'value' => 1], ['label' => 'b', 'value' => 2], ['label' => '', 'value' => 3]];
     $charts = array_map(static fn (int $i): array => ['title' => 'C'.$i, 'rows' => $rows, 'as_of' => 'soon'], range(1, 4));
+    $charts[] = ['title' => '', 'rows' => $rows];
     $result = normalize(['block_heading' => 'H', 'source_text' => 'S', 'as_of' => '2026-12', 'tiles' => $tiles, 'charts' => $charts]);
 
     expect(array_map(static fn (Warning $warning): array => [$warning->code, ...$warning->args], $result['warnings']))->toBe([
@@ -335,6 +336,7 @@ it('checks no further an item beyond a limit, so its only warning is the limit',
         ['row_no_label', 'C2', 3], ['item_date_invalid', 'C2'],
         ['row_no_label', 'C3', 3], ['item_date_invalid', 'C3'],
         ['too_many_charts', 'C4', 3],
+        ['chart_no_title', 5],
     ]);
 });
 
@@ -364,4 +366,10 @@ it('refuses a link with markup in it rather than stripping the markup out', func
 
 it('reads a heading level with a line break after it as no level', function (): void {
     expect(normalize(['heading_level' => "3\n"])['infographic']->headingLevel)->toBe(2);
+});
+
+it('reads a source link with spaces around it', function (): void {
+    $result = normalize(['source_text' => 'S', 'source_url' => ' https://www.uams.edu/ ', 'tiles' => [['value' => '1', 'label' => 'a', 'source_text' => 'T', 'source_url' => " https://x.example/\n"]]]);
+
+    expect([$result['infographic']->source->url, $result['infographic']->tiles[0]->source?->url])->toBe(['https://www.uams.edu/', 'https://x.example/']);
 });

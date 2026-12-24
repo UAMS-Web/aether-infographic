@@ -313,7 +313,8 @@ final class Normalizer
             default => null,
         };
 
-        return $level !== null && $level >= $limits->minHeadingLevel && $level <= $limits->maxHeadingLevel ? $level : $limits->minHeadingLevel;
+        // A level above the range falls back to the lowest; one below it is raised to the lowest, which is the same fallback.
+        return $level === null || $level > $limits->maxHeadingLevel ? $limits->minHeadingLevel : max($level, $limits->minHeadingLevel);
     }
 
     /**
