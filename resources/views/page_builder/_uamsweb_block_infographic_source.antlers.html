@@ -1,0 +1,10 @@
+{{#
+	@name UAMS Infographic source line
+	@desc One source line of the Infographic block: "Source: Name, as of Dec. 11, 2026."
+
+	Printed for the whole block, and for a tile or chart that names its own.
+	`line` is a source line from the add-on's renderer: `text`, `url`, `date` and
+	`has_exceptions`, with a name, a date or both. "Unless noted" opens the block's
+	line when some tiles or charts show their own source.
+#}}
+{{ if line:text }}{{ if line:has_exceptions }}Unless noted, source: {{ else }}Source: {{ /if }}{{ if line:url }}<a href="{{ line:url | sanitize:true }}">{{ line:text | sanitize:true }}</a>{{ else }}{{ line:text | sanitize:true }}{{ /if }}{{ if line:date }}, as of {{ line:date | sanitize:true }}{{ /if }}.{{ else }}{{ if line:has_exceptions }}Unless noted, as of {{ else }}As of {{ /if }}{{ line:date | sanitize:true }}.{{ /if }}

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Infographic;
 
+use Illuminate\Support\Facades\View;
 use Statamic\Facades\Fieldset;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\Infographic\Tags\InfographicBlock;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
@@ -39,10 +41,16 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * Register the Infographic block with the page builder, with the configured limits written into its fieldset.
+     * Register the Infographic block with the page builder, with the configured limits written into its fieldset, and the view that renders it.
      */
     public function bootAddon(): void
     {
+        // Add the views as the last place a view is looked for, so the page builder finds the block's view and a host copy wins
+        View::addLocation(__DIR__.'/../resources/views');
+
+        // Register the tag the block's view reads its values through
+        InfographicBlock::register();
+
         // List the block in the page builder picker
         $this->app->make(BlockRegistry::class)->registerBlock(BlockFieldset::HANDLE, BlockFieldset::FIELDSET, BlockFieldset::options());
 
