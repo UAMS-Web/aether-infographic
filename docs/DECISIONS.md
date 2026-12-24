@@ -75,3 +75,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Waiting for UAMS legal before declaring a license.
 
 **Companion.** `UAMS-Web/aether-sso#25`, the same change in another Aether add-on.
+
+## 2026-12-24: The block's styles ship as one published stylesheet (#10)
+
+**Decision.** The add-on ships one small standalone CSS file and publishes it with `vendor:publish` to the public directory, where the block's stylesheet link points. The add-on has no SCSS of its own and changes no host build. This is the same choice the flowchart add-on made the same day.
+
+**Why.** The add-on can build and check the file alone, so the accessibility checks of the styling work (`#11`) render it with no host. A host such as `UAMS-Web/uams-statamic` adds one published file and changes nothing in its own build.
+
+**Rejected.** An SCSS partial the host imports into its build: the block would match the theme's variables exactly, but every host would change its build, and the add-on's checks could not render the styles without a host. Inline styles in the view: nothing to publish, but the rules repeat in every block on a page and cannot be overridden cleanly.
+
+**Open.** Whether the link is emitted only on pages that render the block, and whether that is one shared tag in `aether-shared` for every add-on with published assets, is being measured in the flowchart add-on; this add-on adopts its result and builds neither. Until then the host layout lists the stylesheet, as `UAMS-Web/aether-page-builder#174` decided for block assets. The source of the Cardinal and gray color values, and how the Auto background class is read from the page builder, are recorded here by the styling work (`#11`).
+
+**Companion.** `UAMS-Web/aether-infographic#10`.
