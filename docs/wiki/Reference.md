@@ -32,6 +32,16 @@ return [
 
 The add-on registers the block with the page builder's `BlockRegistry` as `uamsweb_block_infographic`, listed as **Infographic** in the **Interactive** group, with its fields in the fieldset `aether-infographic::uamsweb_block_infographic`. The block is listed only where the add-on is installed. To turn it off on a site that has the add-on, add `uamsweb_block_infographic` to the page builder's `blocks.disabled` config list.
 
+## The block's view
+
+The block renders through `page_builder/_uamsweb_block_infographic.antlers.html`, the name the page builder looks up for it, with the source line in `page_builder/_uamsweb_block_infographic_source.antlers.html`. The add-on's views folder is the last place a view is looked for, so a view of the same name in the host's `resources/views` replaces the add-on's.
+
+The add-on's `{{ uamsweb_infographic }}` tag checks the block's saved values and works out what the view prints: the formatted numbers, bar widths, row order, AP-style dates and source lines. The view adds the markup and prints the link under the numbers from the block as saved. A block with no heading prints nothing.
+
+### Links in the intro and tile details
+
+The intro and each tile's detail keep links, bold and italic; any other markup is removed. A link to an entry or an asset, made with the link picker, points at that entry's or asset's address when the page renders. A link whose entry or asset has since been deleted, or has no web address (an entry in a collection without a route, or an asset in a private container), is shown as its text alone, and the add-on logs a warning naming the link and the block's heading, once per request. Other links are kept only when they start with `http://`, `https://`, `mailto:` or `#`, or are a path on the same site starting with a single `/`.
+
 ## Block fields
 
 These handles are stable: content saved under them keeps working across releases of the add-on, and a change to one is a breaking change. A handle with a dot is a field inside a grid: `tiles.value` is the `value` field of each tile.

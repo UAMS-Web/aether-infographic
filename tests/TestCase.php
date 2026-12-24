@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Infographic\Tests;
 
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\View;
 use Statamic\Facades\Fieldset;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\TrueFalse;
 use UAMSWeb\Aether\Infographic\ServiceProvider;
+use UAMSWeb\Aether\PageBuilder\Fieldtypes\PageBuilder;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider as PageBuilderServiceProvider;
+use UAMSWeb\Aether\PageBuilder\Tags\PageBuilderBlockAutoId;
 use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
@@ -44,6 +47,13 @@ abstract class TestCase extends AddonTestCase
 
         // Register the toggle the shared fields use, which a host gets from aether-fieldtypes
         TrueFalse::register();
+
+        // Serve the page builder's views and register its block id tag, which the block's view calls, all of which a host gets from the page builder
+        View::addLocation(\dirname((string) new \ReflectionClass(PageBuilderServiceProvider::class)->getFileName(), 2).'/resources/views');
+        PageBuilderBlockAutoId::register();
+
+        // Register the page builder field, so a test can render blocks through the host's loop
+        PageBuilder::register();
     }
 
     /**

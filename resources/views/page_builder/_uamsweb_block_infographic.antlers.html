@@ -1,0 +1,98 @@
+{{#
+	@name UAMS Infographic
+	@desc The Infographic page builder block: stat tiles and bar charts as live text, each number with its source and date.
+	@set page.page_builder.uamsweb_block_infographic
+
+	The numbers, bar widths, row order, dates and source lines come from the
+	`uamsweb_infographic` tag, which runs the add-on's normalizer and renderer over
+	the block's saved values; the link under the numbers is read from the block as
+	saved. Antlers does not escape, so every text value is escaped here with
+	`sanitize:true`; only the intro and tile details print as HTML, after the
+	add-on's inline cleaner has kept just its allowed tags. A block with no heading
+	prints nothing.
+#}}
+
+{{ uamsweb_infographic }}
+{{ if heading }}
+	{{ block_id = {page_builder_block_auto_id} }}
+	{{ $infographic_class = 'uamsweb-infographic uamsweb-infographic--' + content_width }}
+	{{
+		partial:page_builder/uamsweb_block
+		auto_block_id="true"
+		:block_class="$infographic_class"
+	}}
+		{{ partial:page_builder/components/container_row }}
+			<div class="col-12">
+				<h{{ heading_level }}
+					class="{{ hide_heading ? 'sr-only' : 'module-title' }}"
+					id="{{ block_id | sanitize:true }}-title"
+				><span class="title">{{ heading | sanitize:true }}</span></h{{ heading_level }}>
+
+				{{ if intro }}
+					<p class="module-description uamsweb-infographic__intro">{{ intro }}</p>
+				{{ /if }}
+
+				{{ if tiles }}
+					<ul class="uamsweb-infographic__tiles uamsweb-infographic__tiles--{{ tile_columns }}">
+						{{ tiles }}
+							<li class="uamsweb-infographic__tile">
+								<p class="uamsweb-infographic__stat"><span class="uamsweb-infographic__value">{{ value | sanitize:true }}</span> <span class="uamsweb-infographic__label">{{ label | sanitize:true }}</span></p>
+								{{ if detail }}
+									<p class="uamsweb-infographic__detail">{{ detail }}</p>
+								{{ /if }}
+								{{ if source }}
+									<p class="uamsweb-infographic__item-source">{{ partial:page_builder/uamsweb_block_infographic_source :line="source" }}</p>
+								{{ /if }}
+							</li>
+						{{ /tiles }}
+					</ul>
+				{{ /if }}
+
+				{{ charts }}
+					<figure class="uamsweb-infographic__chart">
+						<figcaption class="uamsweb-infographic__chart-title" id="{{ block_id | sanitize:true }}-chart-{{ count }}">{{ title | sanitize:true }}</figcaption>
+						<table class="uamsweb-infographic__table" aria-labelledby="{{ block_id | sanitize:true }}-chart-{{ count }}">
+							<thead class="sr-only">
+								<tr>
+									<th scope="col">{{ if label_heading }}{{ label_heading | sanitize:true }}{{ else }}Item{{ /if }}</th>
+									<th scope="col">{{ if value_heading }}{{ value_heading | sanitize:true }}{{ else }}Value{{ /if }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{{ rows }}
+									<tr>
+										<th scope="row" class="uamsweb-infographic__row-label">{{ label | sanitize:true }}</th>
+										<td class="uamsweb-infographic__row-value"><span class="uamsweb-infographic__bar" style="--bar-width: {{ width | sanitize:true }}" aria-hidden="true"></span><span class="uamsweb-infographic__number">{{ text | sanitize:true }}</span></td>
+									</tr>
+								{{ /rows }}
+							</tbody>
+						</table>
+						{{ if source }}
+							<p class="uamsweb-infographic__item-source">{{ partial:page_builder/uamsweb_block_infographic_source :line="source" }}</p>
+						{{ /if }}
+					</figure>
+				{{ /charts }}
+
+				{{ if source }}
+					<p class="uamsweb-infographic__source">{{ partial:page_builder/uamsweb_block_infographic_source :line="source" }}</p>
+				{{ /if }}
+			</div>
+
+			{{ if more_query }}
+				<div class="col-12 more">
+					<p class="lead">{{ more_heading | sanitize:true }}</p>
+					<div class="cta-container">
+						{{ partial:page_builder/components/item_button
+							:button_text="more_button_text | sanitize:true"
+							:button_url="more_button_url"
+							:button_link_description="more_label | sanitize:true"
+							:button_target="more_button_target"
+							block_item_button_outline="true"
+						}}
+					</div>
+				</div>
+			{{ /if }}
+		{{ /partial:page_builder/components/container_row }}
+	{{ /partial:page_builder/uamsweb_block }}
+{{ /if }}
+{{ /uamsweb_infographic }}
