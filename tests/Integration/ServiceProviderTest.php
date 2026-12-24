@@ -23,3 +23,33 @@ it('publishes its config file under the tag the README names', function (): void
     expect(array_map(realpath(...), array_keys($paths)))->toBe([realpath(__DIR__.'/../../config/aether-infographic.php')])
         ->and(array_values($paths))->toBe([config_path('aether-infographic.php')]);
 });
+
+/**
+ * The four limits and their defaults, as `config/aether-infographic.php` sets them.
+ *
+ * @return array<string, mixed> The config array the add-on ships.
+ */
+function infographicDefaults(): array
+{
+    return [
+        'limits' => [
+            'tiles' => 8,
+            'charts' => 3,
+            'rows' => 12,
+            'heading_levels' => ['min' => 2, 'max' => 5],
+        ],
+    ];
+}
+
+it('merges its config limits into the application config', function (): void {
+    // Expect the four limits at their defaults under the add-on's handle
+    expect(config('aether-infographic'))->toBe(infographicDefaults());
+});
+
+it('publishes a config file holding exactly the four limits and their defaults', function (): void {
+    // Load the file the config tag publishes
+    $published = require array_key_first(ServiceProvider::pathsToPublish(null, 'aether-infographic-config'));
+
+    // Expect the four limit keys, in order, at their defaults
+    expect($published)->toBe(infographicDefaults());
+});
