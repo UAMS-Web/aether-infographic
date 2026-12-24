@@ -269,13 +269,3 @@
 }
 
 /* Forced colors drop backgrounds; draw the bars in the text color so they stay visible. */
-@media (forced-colors: active) {
-	.uamsweb-infographic .uamsweb-infographic__bar {
-		forced-color-adjust: none;
-		background: CanvasText;
-	}
-
-	.uamsweb-infographic .uamsweb-infographic__tile {
-		border-left-color: CanvasText;
-	}
-}
