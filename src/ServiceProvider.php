@@ -44,7 +44,7 @@ class ServiceProvider extends AddonServiceProvider
     public function bootAddon(): void
     {
         // List the block in the page builder picker
-        $this->app->make(BlockRegistry::class)->registerBlock(BlockFieldset::HANDLE, BlockFieldset::FIELDSET, BlockFieldset::OPTIONS);
+        $this->app->make(BlockRegistry::class)->registerBlock(BlockFieldset::HANDLE, BlockFieldset::FIELDSET, BlockFieldset::options());
 
         // Cap the tiles, charts and rows, and offer the heading levels, as the host configures them
         $fieldset = Fieldset::findOrFail(BlockFieldset::FIELDSET);

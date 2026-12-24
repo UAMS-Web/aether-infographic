@@ -21,13 +21,20 @@ final class BlockFieldset
     /** The namespaced fieldset that defines the block's fields. */
     public const string FIELDSET = 'aether-infographic::uamsweb_block_infographic';
 
-    /** How the block is listed in the page builder picker. */
-    public const array OPTIONS = [
-        'display' => 'Infographic',
-        'instructions' => 'Stat tiles and bar charts, each number with its source and date',
-        'icon' => 'chart-monitoring-indicator',
-        'group' => 'interactive',
-    ];
+    /**
+     * How the block is listed in the page builder picker.
+     *
+     * @return array{display: string, instructions: string, icon: string, group: string} The picker options `BlockRegistry::registerBlock()` takes.
+     */
+    public static function options(): array
+    {
+        return [
+            'display' => 'Infographic',
+            'instructions' => 'Stat tiles and bar charts, each number with its source and date',
+            'icon' => 'chart-monitoring-indicator',
+            'group' => 'interactive',
+        ];
+    }
 
     /**
      * The fieldset's contents with the limits written into the tiles, charts, rows and heading level fields.

@@ -105,7 +105,7 @@ function setting(array $contents, string $path, string $key): mixed
 }
 
 it('lists the block as Infographic in the Interactive group', function (): void {
-    expect(BlockFieldset::OPTIONS)->toBe([
+    expect(BlockFieldset::options())->toBe([
         'display' => 'Infographic',
         'instructions' => 'Stat tiles and bar charts, each number with its source and date',
         'icon' => 'chart-monitoring-indicator',
