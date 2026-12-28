@@ -16,7 +16,7 @@ Have three things ready: the numbers, where they come from (an office or a repor
 4. Under **Bar Charts**, add a chart for a comparison. Give it a **Title**, choose what the **Values Are** (Number, Percent or Dollars), and add its **Rows**, each with a **Label** and a **Value**.
 5. Fill in the block's **Source** (for example, "Office of the Registrar"), an optional **Source Link** starting with `https://`, and the **As Of** date as `2026-12-11`, or `2026-12` for a whole month.
 6. If one tile or chart has another source or another date, turn on its **Different source or date** and fill in what differs. See [Numbers from more than one source](#numbers-from-more-than-one-source).
-7. To point readers to more, turn on **Add a link under the numbers?** and fill in **Text Above the Button**, **Button Text** and **Button Link**. If the button says only "Learn more", use **Extra Words for Screen Readers** to say what about.
+7. To point readers to more, turn on **Add a link under the numbers?** and fill in **Text Above the Button**, **Button Text** and **Button Link**. If the button says only "Learn more", use **Extra Words for Screen Readers** to say what about. Left empty, screen readers hear the button text and then the block's heading ("Learn more, Enrollment at a glance").
 8. Choose the **Background Color** (Auto, White or Gray) and the **Content Width** (Wide or Content). Auto alternates white and gray with the blocks next to it.
 9. Save the entry.
 

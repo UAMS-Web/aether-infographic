@@ -12,7 +12,7 @@ The block exists so that a unit's numbers reach every visitor. An infographic po
 | 1.4.10 Reflow | At 320 CSS pixels, tiles stack in one column and each chart row puts its label above its bar. The layout follows the block's own width, so it also reflows at the 630px Content width. |
 | 1.4.11 Non-text contrast | Bars are Cardinal on white or gray. In forced colors, bars and the tiles' rules draw in the system text color so they stay visible. |
 | 1.4.12 Text spacing | With the WCAG text-spacing override applied, nothing is pushed off the page at 320 CSS pixels. |
-| 2.4.4 Link purpose | The source link's text is the source's name. The button under the numbers can carry extra words for screen readers, read after its visible text. |
+| 2.4.4 Link purpose | The source link's text is the source's name. The button under the numbers is read to screen readers as its visible text followed by the extra words or, when there are none, by the block's heading. |
 | 2.4.6 Headings and labels | The editor chooses the heading level (Heading 2 to Heading 5, or the site's configured range) to match the page outline. Chart titles are captions, not headings. |
 
 The block uses no JavaScript on the front end and no animation; `tests/Unit/StylesheetTest.php` fails if the stylesheet gains an animation or a transition, or the view gains a script.
