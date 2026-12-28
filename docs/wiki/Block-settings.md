@@ -92,7 +92,7 @@ These handles are stable: content saved under them keeps working across releases
 | `more_button_text` | Text | The button's words | Empty |
 | `more_button_url` | Link | An address, an entry or a file | Empty |
 | `more_button_target` | Toggle | Opens the link in a new window | No |
-| `more_button_link_description` | Text | Words read after the button text by screen readers | Empty |
+| `more_button_link_description` | Text | Words read after the button text by screen readers | Empty, and the block's heading is read after the button text |
 | `background_color` | Select | `bg-auto`, `bg-white` or `bg-gray` | `bg-auto` |
 | `content_width` | Select | `wide` or `content` | `wide` |
 
